@@ -302,7 +302,7 @@ dependencies = [
  "tempfile",
  "toml",
  "tracing",
- "walkdir",
+ "walkdir 3.1.1",
  "zip",
 ]
 
@@ -330,7 +330,7 @@ dependencies = [
  "thiserror 2.0.21",
  "toml",
  "tracing",
- "walkdir",
+ "walkdir 3.1.1",
 ]
 
 [[package]]
@@ -375,7 +375,7 @@ dependencies = [
  "toml",
  "tracing",
  "uuid",
- "walkdir",
+ "walkdir 3.1.1",
 ]
 
 [[package]]
@@ -413,7 +413,7 @@ dependencies = [
  "serde_yaml",
  "tempfile",
  "toml",
- "walkdir",
+ "walkdir 3.1.1",
 ]
 
 [[package]]
@@ -726,7 +726,7 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.21",
  "toml",
- "walkdir",
+ "walkdir 3.1.1",
 ]
 
 [[package]]
@@ -757,7 +757,7 @@ dependencies = [
  "tracing",
  "uuid",
  "wait-timeout",
- "walkdir",
+ "walkdir 3.1.1",
 ]
 
 [[package]]
@@ -774,7 +774,7 @@ dependencies = [
  "sha2",
  "tempfile",
  "thiserror 2.0.21",
- "walkdir",
+ "walkdir 3.1.1",
 ]
 
 [[package]]
@@ -836,7 +836,7 @@ dependencies = [
  "tempfile",
  "toml",
  "twox-hash",
- "walkdir",
+ "walkdir 3.1.1",
 ]
 
 [[package]]
@@ -854,7 +854,7 @@ dependencies = [
  "schemars",
  "serde",
  "serde_json",
- "walkdir",
+ "walkdir 3.1.1",
 ]
 
 [[package]]
@@ -895,7 +895,7 @@ dependencies = [
  "toml",
  "tracing",
  "uuid",
- "walkdir",
+ "walkdir 3.1.1",
 ]
 
 [[package]]
@@ -928,7 +928,7 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.21",
  "tracing",
- "walkdir",
+ "walkdir 3.1.1",
 ]
 
 [[package]]
@@ -950,7 +950,7 @@ dependencies = [
  "toml",
  "tracing-appender",
  "tracing-subscriber",
- "walkdir",
+ "walkdir 3.1.1",
 ]
 
 [[package]]
@@ -970,7 +970,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "toml",
- "walkdir",
+ "walkdir 3.1.1",
 ]
 
 [[package]]
@@ -1050,7 +1050,7 @@ dependencies = [
  "serde_yaml",
  "sha2",
  "toml",
- "walkdir",
+ "walkdir 3.1.1",
 ]
 
 [[package]]
@@ -1086,7 +1086,7 @@ dependencies = [
  "toml",
  "tracing",
  "uuid",
- "walkdir",
+ "walkdir 3.1.1",
 ]
 
 [[package]]
@@ -1107,7 +1107,7 @@ dependencies = [
  "sha2",
  "toml",
  "uuid",
- "walkdir",
+ "walkdir 3.1.1",
 ]
 
 [[package]]
@@ -1126,7 +1126,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "toml",
- "walkdir",
+ "walkdir 3.1.1",
 ]
 
 [[package]]
@@ -1142,7 +1142,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "toml",
- "walkdir",
+ "walkdir 3.1.1",
 ]
 
 [[package]]
@@ -1158,7 +1158,7 @@ dependencies = [
  "bijux-dna-testkit",
  "serde",
  "serde_json",
- "walkdir",
+ "walkdir 3.1.1",
 ]
 
 [[package]]
@@ -1178,7 +1178,7 @@ dependencies = [
  "sha2",
  "tempfile",
  "tracing",
- "walkdir",
+ "walkdir 3.1.1",
 ]
 
 [[package]]
@@ -2106,7 +2106,7 @@ dependencies = [
  "similar",
  "strip-ansi-escapes",
  "tempfile",
- "walkdir",
+ "walkdir 2.5.1",
 ]
 
 [[package]]
@@ -2228,9 +2228,9 @@ dependencies = [
 
 [[package]]
 name = "libc"
-version = "0.2.186"
+version = "0.2.192"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "68ab91017fe16c622486840e4c83c9a37afeff978bd239b5293d61ece587de66"
+checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
 
 [[package]]
 name = "libm"
@@ -3704,6 +3704,18 @@ checksum = "b42e295b7452c4604982280d8586001fcad9b8b201cac67bca9771e7a7475403"
 dependencies = [
  "same-file",
  "winapi-util",
+]
+
+[[package]]
+name = "walkdir"
+version = "3.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d99cfc326f8bdfc7d9b8db9c2f02873a493eb56853f75a568893b4a9eaa843c2"
+dependencies = [
+ "cc",
+ "libc",
+ "same-file",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
