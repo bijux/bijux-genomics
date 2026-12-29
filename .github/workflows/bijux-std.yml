@@ -46,7 +46,7 @@
         "run": "python3 -B tests/bijux-docs/execution/input_planning/cli.py plan"
       - "name": "Prepare exact runtime for eligible accepted proof"
         "if": "${{ steps.plan.outputs.frontend == 'false' }}"
-        "uses": "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1"
+        "uses": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce"
         "with":
           "node-version": "24.21.0"
       - "name": "Admit accepted original proof or select fresh execution"
@@ -83,18 +83,18 @@
           "filter": "blob:none"
       - "name": "Prepare diagram contract runtime"
         "if": "${{ matrix.check == 'contracts' && (github.repository == 'bijux/bijux-std' || github.repository == 'bijux/bijux.github.io') }}"
-        "uses": "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1"
+        "uses": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce"
         "with":
           "node-version": "24.21.0"
       - "name": "Prepare hub documentation builder"
         "if": "${{ matrix.check == 'contracts' && github.repository == 'bijux/bijux.github.io' }}"
-        "uses": "astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2"
+        "uses": "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951"
         "with":
           "version": "0.11.17"
           "enable-cache": false
       - "name": "Provision action reference parser"
         "if": "${{ matrix.check == 'standard' }}"
-        "uses": "ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199"
+        "uses": "ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973"
         "with":
           "ruby-version": "3.3.12"
       - "name": "Admit action reference parser runtime"
@@ -103,7 +103,7 @@
         "run": "set -euo pipefail\nruby -ryaml -rjson -e 'abort \"Ruby 3.3.12 required\" unless RUBY_VERSION == \"3.3.12\"; abort \"Psych structural parser required\" unless YAML.respond_to?(:parse_stream) && YAML.respond_to?(:safe_load); puts JSON.generate({ruby: RUBY_VERSION, psych: Psych::VERSION})'\n"
       - "name": "Run matrix check"
         "shell": "bash"
-        "run": "set -euo pipefail\n\ncase \"${{ matrix.check }}\" in\n  standard)\n    sha256sum --check .github/bijux-std-shared.sha256\n    python3 .github/scripts/check_pinned_actions.py \\\n      --manifest-managed .github/standards/repo-config.manifest.json \\\n      .github/workflows\n    if [[ \"${GITHUB_REPOSITORY}\" == \"bijux/bijux-std\" ]]; then\n      make bijux-std-checks\n    else\n      consumer_ref=\"$(\n        tr -d '[:space:]' < .github/standards/bijux-std.sha\n      )\"\n      if [[ ! \"${consumer_ref}\" =~ ^[0-9a-f]{40}$ ]]; then\n        echo \"ERROR: .github/standards/bijux-std.sha must contain one full commit SHA\" >&2\n        exit 1\n      fi\n      BIJUX_STD_REF=\"${consumer_ref}\" make bijux-std-checks\n    fi\n    ;;\n  contracts)\n    if [[ -x \".bijux/shared/bijux-checks/scripts/validate-shared-contracts.sh\" ]]; then\n      bash .bijux/shared/bijux-checks/scripts/validate-shared-contracts.sh\n    elif [[ -x \"shared/bijux-checks/scripts/validate-shared-contracts.sh\" ]]; then\n      make contract-tests\n    else\n      echo \"ERROR: unable to locate shared contract validator\" >&2\n      exit 1\n    fi\n    if [[ \"$GITHUB_REPOSITORY\" == \"bijux/bijux.github.io\" ]]; then\n      UV_CACHE_DIR=artifacts/uv-cache make docs-reader-ci DOCS_READER_BROWSER_FLAGS=--with-deps\n    fi\n    ;;\n  *)\n    echo \"ERROR: unknown matrix check '${{ matrix.check }}'\" >&2\n    exit 2\n    ;;\nesac\n"
+        "run": "set -euo pipefail\n\ncase \"${{ matrix.check }}\" in\n  standard)\n    sha256sum --check .github/bijux-std-shared.sha256\n    action_profile=consumer\n    if [[ \"${GITHUB_REPOSITORY}\" == \"bijux/bijux-std\" ]]; then action_profile=source; fi\n    python3 .github/scripts/check_pinned_actions.py \\\n      --manifest-managed .github/standards/repo-config.manifest.json \\\n      --profile \"${action_profile}\" --repository \"${GITHUB_REPOSITORY##*/}\" \\\n      .github/workflows\n    if [[ \"${GITHUB_REPOSITORY}\" == \"bijux/bijux-std\" ]]; then\n      make bijux-std-checks\n    else\n      consumer_ref=\"$(\n        tr -d '[:space:]' < .github/standards/bijux-std.sha\n      )\"\n      if [[ ! \"${consumer_ref}\" =~ ^[0-9a-f]{40}$ ]]; then\n        echo \"ERROR: .github/standards/bijux-std.sha must contain one full commit SHA\" >&2\n        exit 1\n      fi\n      BIJUX_STD_REF=\"${consumer_ref}\" make bijux-std-checks\n    fi\n    ;;\n  contracts)\n    if [[ -x \".bijux/shared/bijux-checks/scripts/validate-shared-contracts.sh\" ]]; then\n      bash .bijux/shared/bijux-checks/scripts/validate-shared-contracts.sh\n    elif [[ -x \"shared/bijux-checks/scripts/validate-shared-contracts.sh\" ]]; then\n      make contract-tests\n    else\n      echo \"ERROR: unable to locate shared contract validator\" >&2\n      exit 1\n    fi\n    if [[ \"$GITHUB_REPOSITORY\" == \"bijux/bijux.github.io\" ]]; then\n      UV_CACHE_DIR=artifacts/uv-cache make docs-reader-ci DOCS_READER_BROWSER_FLAGS=--with-deps\n    fi\n    ;;\n  *)\n    echo \"ERROR: unknown matrix check '${{ matrix.check }}'\" >&2\n    exit 2\n    ;;\nesac\n"
       - "name": "Retain hub diagram evidence"
         "if": "${{ always() && matrix.check == 'contracts' && github.repository == 'bijux/bijux.github.io' }}"
         "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
@@ -139,7 +139,7 @@
           "filter": "blob:none"
       - "name": "Prepare exact runtime for accepted original proof"
         "if": "${{ github.repository == 'bijux/bijux-std' && needs.input-plan.outputs.frontend == 'false' }}"
-        "uses": "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1"
+        "uses": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce"
         "with":
           "node-version": "24.21.0"
       - "name": "Download exact current-source input plan"
@@ -205,7 +205,7 @@
       - "name": "Checkout"
         "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
       - "name": "Prepare the pinned dependency installer"
-        "uses": "astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2"
+        "uses": "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951"
         "with":
           "version": "0.11.17"
           "enable-cache": false
@@ -280,7 +280,7 @@
       - "name": "Checkout"
         "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
       - "name": "Prepare admitted Node runtime"
-        "uses": "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1"
+        "uses": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce"
         "with":
           "node-version": "24.21.0"
       - "name": "Install exact renderer control dependencies"
@@ -313,7 +313,7 @@
       - "name": "Checkout"
         "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
       - "name": "Prepare admitted Node runtime"
-        "uses": "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1"
+        "uses": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce"
         "with":
           "node-version": "24.21.0"
       - "name": "Build and identify strict browser fixtures once"
@@ -378,7 +378,7 @@
       - "name": "Checkout"
         "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
       - "name": "Prepare admitted Node runtime"
-        "uses": "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1"
+        "uses": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce"
         "with":
           "node-version": "24.21.0"
       - "name": "Download this run's immutable fixtures"
@@ -432,7 +432,7 @@
       - "name": "Checkout"
         "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
       - "name": "Prepare admitted Node runtime"
-        "uses": "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1"
+        "uses": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce"
         "with":
           "node-version": "24.21.0"
       - "name": "Download this run's immutable fixtures"
@@ -493,7 +493,7 @@
       - "name": "Checkout"
         "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
       - "name": "Prepare admitted Node runtime"
-        "uses": "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1"
+        "uses": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce"
         "with":
           "node-version": "24.21.0"
       - "name": "Download this run's immutable fixtures"
@@ -579,7 +579,7 @@
           "filter": "blob:none"
       - "name": "Prepare exact runtime for accepted original proof"
         "if": "${{ github.repository == 'bijux/bijux-std' && needs.input-plan.outputs.frontend == 'false' }}"
-        "uses": "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1"
+        "uses": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce"
         "with":
           "node-version": "24.21.0"
       - "name": "Download exact current-source input plan"

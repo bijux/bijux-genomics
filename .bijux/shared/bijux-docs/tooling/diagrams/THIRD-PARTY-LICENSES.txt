@@ -1313,9 +1313,9 @@ THIS SOFTWARE.
 
 -----
 
-Package: dompurify@3.4.17
+Package: dompurify@3.5.1
 License: (MPL-2.0 OR Apache-2.0)
-Source: https://registry.npmjs.org/dompurify/-/dompurify-3.4.17.tgz
+Source: https://registry.npmjs.org/dompurify/-/dompurify-3.5.1.tgz
 
 LICENSE
 
@@ -1900,9 +1900,9 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 
 -----
 
-Package: es-toolkit@1.52.0
+Package: es-toolkit@1.54.0
 License: MIT
-Source: https://registry.npmjs.org/es-toolkit/-/es-toolkit-1.52.0.tgz
+Source: https://registry.npmjs.org/es-toolkit/-/es-toolkit-1.54.0.tgz
 
 LICENSE
 MIT License
