@@ -190,8 +190,7 @@ fn repository_freeze_materializes_scoped_self_contained_snapshots() -> Result<()
             .into_iter()
             .filter_map(std::result::Result::ok)
             .filter(|entry| !entry.file_type().is_symlink())
-            .all(|entry| entry
-                .metadata()
+            .all(|entry| std::fs::symlink_metadata(entry.path())
                 .is_ok_and(|metadata| { metadata.permissions().mode() & 0o222 == 0 })));
     }
     let registered_worktrees = git(&governance.paths.active_repository, &["worktree", "list"])?;
@@ -389,7 +388,7 @@ fn repository_freeze_archive_detaches_historical_alternate_objects() -> Result<(
         if entry.file_type().is_symlink() {
             continue;
         }
-        let metadata = entry.metadata()?;
+        let metadata = std::fs::symlink_metadata(entry.path())?;
         let mut permissions = metadata.permissions();
         permissions.set_mode(permissions.mode() & !0o222);
         std::fs::set_permissions(entry.path(), permissions)?;

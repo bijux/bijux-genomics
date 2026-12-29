@@ -338,7 +338,7 @@ fn make_snapshot_read_only(target: &Path) -> Result<()> {
         if entry.file_type().is_symlink() {
             continue;
         }
-        let metadata = entry.metadata().with_context(|| {
+        let metadata = std::fs::symlink_metadata(entry.path()).with_context(|| {
             format!("inspect frozen repository path {}", entry.path().display())
         })?;
         let mut permissions = metadata.permissions();
@@ -358,7 +358,7 @@ fn verify_read_only_snapshot(target: &Path) -> Result<()> {
             continue;
         }
         ensure!(
-            entry.metadata()?.permissions().mode() & 0o222 == 0,
+            std::fs::symlink_metadata(entry.path())?.permissions().mode() & 0o222 == 0,
             "frozen repository path remains writable: {}",
             entry.path().display()
         );
@@ -448,7 +448,7 @@ fn remove_incomplete_snapshot(target: &Path) -> bool {
         if entry.file_type().is_symlink() {
             continue;
         }
-        if let Ok(metadata) = entry.metadata() {
+        if let Ok(metadata) = std::fs::symlink_metadata(entry.path()) {
             let mut permissions = metadata.permissions();
             let owner_mode = if entry.file_type().is_dir() { 0o700 } else { 0o200 };
             permissions.set_mode(permissions.mode() | owner_mode);
