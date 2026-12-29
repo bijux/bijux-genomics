@@ -1,5 +1,10 @@
 # Changelog
 
+### [#271](https://github.com/bijux/bijux-genomics/pull/271) — qualify genomics dependencies
+
+- Update Rust data-processing and documentation dependencies and patch identified JSON and URL advisories.
+- Adopt the accepted shared workflow and documentation authority.
+
 ## Unreleased
 
 ### Changed
