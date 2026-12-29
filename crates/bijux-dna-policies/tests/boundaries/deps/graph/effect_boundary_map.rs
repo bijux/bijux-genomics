@@ -39,7 +39,7 @@ const EFFECT_PATTERNS: &[&str] = &[
 fn policy__boundaries__effect_boundary_map__effect_boundary_map() {
     let root = support::workspace_root();
     let mut offenders = Vec::new();
-    for entry in WalkDir::new(root.join("crates")).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(root.join("crates")).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }

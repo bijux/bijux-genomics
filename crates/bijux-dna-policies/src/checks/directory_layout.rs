@@ -7,7 +7,7 @@ use crate::checks::path_match::path_has_allowed_suffix;
 use crate::GuardrailConfig;
 
 pub(crate) fn check_mod_only_dirs(src_dir: &Path, config: &GuardrailConfig) -> Result<()> {
-    for entry in WalkDir::new(src_dir).min_depth(1).max_depth(10) {
+    for entry in WalkDir::new(src_dir).max_open(10).min_depth(1).max_depth(10) {
         let entry = entry?;
         if !entry.file_type().is_dir() {
             continue;

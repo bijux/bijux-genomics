@@ -11,7 +11,7 @@ fn policy__contracts__apptainer_purge_policy__no_purge_or_autoremove_in_defs() {
     let root = workspace_root().join("containers").join("apptainer");
     let mut offenders = Vec::new();
 
-    for entry in WalkDir::new(&root) {
+    for entry in WalkDir::new(&root).max_open(10) {
         let Ok(entry) = entry else { continue };
         let path = entry.path();
         if !entry.file_type().is_file() {

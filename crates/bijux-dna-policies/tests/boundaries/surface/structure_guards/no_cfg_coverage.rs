@@ -16,6 +16,7 @@ fn policy__boundaries__no_cfg_coverage__production_src_forbids_cfg_coverage() {
     let mut offenders = Vec::new();
 
     for entry in WalkDir::new(&crates_dir)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())

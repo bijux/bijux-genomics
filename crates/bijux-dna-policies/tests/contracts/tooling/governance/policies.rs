@@ -11,6 +11,7 @@ fn workspace_root() -> PathBuf {
 
 fn rs_files_under(path: &Path) -> Vec<PathBuf> {
     WalkDir::new(path)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())
@@ -91,7 +92,7 @@ fn policy__contracts__policies__prelude_exports_only() {
 fn policy__contracts__policies__error_category_is_core_only() {
     let root = workspace_root();
     let mut offenders = Vec::new();
-    for entry in WalkDir::new(root.join("crates")).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(root.join("crates")).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }

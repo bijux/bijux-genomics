@@ -10,7 +10,7 @@ fn policy__contracts__apptainer_header_policy__bijux_defs_start_with_exact_bijux
     let bijux_root = root.join("containers").join("apptainer").join("bijux");
     let mut offenders = Vec::new();
 
-    for entry in WalkDir::new(&bijux_root).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(&bijux_root).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }

@@ -323,7 +323,7 @@ fn repository_config_references(workspace: &Workspace) -> Result<BTreeSet<String
         if !root.is_dir() {
             continue;
         }
-        for entry in WalkDir::new(&root) {
+        for entry in WalkDir::new(&root).max_open(10) {
             let entry = entry.with_context(|| format!("scan {}", root.display()))?;
             if !entry.file_type().is_file() {
                 continue;

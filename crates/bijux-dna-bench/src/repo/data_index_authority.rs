@@ -418,6 +418,7 @@ fn basename_index(data_root: &Path) -> Result<BTreeMap<String, Vec<PathBuf>>> {
     let mut index = BTreeMap::<String, Vec<PathBuf>>::new();
     let evidence_root = data_root.join("evidence");
     for entry in WalkDir::new(data_root)
+        .max_open(10)
         .follow_links(false)
         .sort_by_file_name()
         .into_iter()

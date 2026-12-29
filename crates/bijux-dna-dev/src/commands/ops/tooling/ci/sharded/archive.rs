@@ -184,7 +184,7 @@ pub(in super::super) fn seal_full_archive_extraction(path: &Path) -> Result<()> 
         "full archive extraction must be an owned directory: {}",
         path.display()
     );
-    for entry in walkdir::WalkDir::new(path).follow_links(false).contents_first(true) {
+    for entry in walkdir::WalkDir::new(path).max_open(10).follow_links(false).contents_first(true) {
         let entry =
             entry.with_context(|| format!("inspect extracted archive {}", path.display()))?;
         if !entry.file_type().is_symlink() {

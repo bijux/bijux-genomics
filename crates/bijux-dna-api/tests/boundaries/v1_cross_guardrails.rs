@@ -5,6 +5,7 @@ fn v1_api_has_no_stage_id_literals() {
         .join("v1");
     let mut offenders = Vec::new();
     for entry in walkdir::WalkDir::new(&v1_dir)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.path().extension().and_then(|s| s.to_str()) == Some("rs"))

@@ -393,7 +393,7 @@ fn sorted_child_directories(root: &Path) -> Result<Vec<PathBuf>> {
 
 fn inventory(root: &Path) -> Result<Vec<BenchmarkArchiveFileRecord>> {
     let mut files = Vec::new();
-    for entry in WalkDir::new(root).follow_links(false).sort_by_file_name() {
+    for entry in WalkDir::new(root).max_open(10).follow_links(false).sort_by_file_name() {
         let entry = entry?;
         if entry.path() == root {
             continue;

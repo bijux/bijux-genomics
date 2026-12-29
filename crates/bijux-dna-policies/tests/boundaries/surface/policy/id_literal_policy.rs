@@ -144,7 +144,7 @@ fn is_allowed_path(path: &Path) -> bool {
 fn canonical_stage_ids(root: &Path, prefixes: &[&str]) -> Vec<String> {
     let mut ids = Vec::new();
     let stage_catalog = root.join("crates/bijux-dna-core/src/id_catalog/stage");
-    for entry in WalkDir::new(stage_catalog).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(stage_catalog).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file()
             || entry.path().extension().and_then(|suffix| suffix.to_str()) != Some("rs")
         {
@@ -179,7 +179,7 @@ fn policy__boundaries__id_literal_policy__raw_id_catalog_are_confined_to_registr
     let mut offenders = Vec::new();
     let canonical_ids = canonical_stage_ids(&root, &["fastq.", "bam.", "cross.", "core."]);
     let api_ids = canonical_stage_ids(&root, &["fastq.", "bam.", "vcf.", "cross.", "core."]);
-    for entry in WalkDir::new(root.join("crates")).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(root.join("crates")).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }

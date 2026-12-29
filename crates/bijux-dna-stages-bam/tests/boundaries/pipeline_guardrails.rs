@@ -4,6 +4,7 @@ use walkdir::WalkDir;
 
 fn stage_files(root: &Path) -> Vec<std::path::PathBuf> {
     WalkDir::new(root.join("src"))
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())

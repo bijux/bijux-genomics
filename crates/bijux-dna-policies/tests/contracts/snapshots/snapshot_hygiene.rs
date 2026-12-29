@@ -12,6 +12,7 @@ fn policy__contracts__snapshot_hygiene__no_absolute_paths_or_hostnames() {
     let root = workspace_root();
     let mut offenders = Vec::new();
     for entry in WalkDir::new(root.join("crates"))
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())

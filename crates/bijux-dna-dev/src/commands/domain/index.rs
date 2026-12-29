@@ -683,6 +683,7 @@ pub(super) fn check_domain_index(workspace: &Workspace) -> Result<DomainCommandO
             let fixture_dir = dom_dir.join("fixtures").join(stage_id);
             let has_files = fixture_dir.exists()
                 && WalkDir::new(&fixture_dir)
+                    .max_open(10)
                     .into_iter()
                     .filter_map(std::result::Result::ok)
                     .any(|entry| entry.file_type().is_file());

@@ -4,7 +4,7 @@ use std::path::Path;
 fn stages_bam_rs_file_counts_are_bounded() -> anyhow::Result<()> {
     let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let mut offenders = Vec::new();
-    for entry in walkdir::WalkDir::new(&src).min_depth(0).max_depth(6) {
+    for entry in walkdir::WalkDir::new(&src).max_open(10).min_depth(0).max_depth(6) {
         let entry = entry?;
         if !entry.file_type().is_dir() {
             continue;

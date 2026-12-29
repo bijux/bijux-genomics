@@ -13,6 +13,7 @@ fn policy__boundaries__ignored_tests_policy__ignored_tests_documented() {
             continue;
         }
         for entry in WalkDir::new(&tests_root)
+            .max_open(10)
             .into_iter()
             .filter_map(Result::ok)
             .filter(|entry| entry.file_type().is_file())

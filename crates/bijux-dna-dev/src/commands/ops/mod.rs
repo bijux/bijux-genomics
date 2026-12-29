@@ -195,8 +195,10 @@ fn set_assets_readonly(workspace: &Workspace, readonly: bool) -> Result<()> {
     {
         use std::os::unix::fs::PermissionsExt;
 
-        for entry in
-            WalkDir::new(workspace.path("assets")).into_iter().filter_map(std::result::Result::ok)
+        for entry in WalkDir::new(workspace.path("assets"))
+            .max_open(10)
+            .into_iter()
+            .filter_map(std::result::Result::ok)
         {
             let metadata = std::fs::metadata(entry.path())
                 .with_context(|| format!("read metadata {}", entry.path().display()))?;
@@ -232,6 +234,7 @@ fn glob_paths(workspace: &Workspace, pattern: &str) -> Result<Vec<PathBuf>> {
         }
     }
     Ok(WalkDir::new(&workspace.root)
+        .max_open(10)
         .into_iter()
         .filter_map(std::result::Result::ok)
         .filter(|entry| entry.file_type().is_file())
@@ -684,12 +687,15 @@ fn generate_repo_root_map(workspace: &Workspace, out: &Path) -> Result<()> {
 fn generate_compatibility_matrix(workspace: &Workspace, out: &Path) -> Result<()> {
     let catalog_root = workspace.path("crates/bijux-dna-core/src/id_catalog/pipeline");
     let mut catalog = String::new();
-    for entry in WalkDir::new(&catalog_root).into_iter().filter_map(std::result::Result::ok).filter(
-        |entry| {
+    for entry in WalkDir::new(&catalog_root)
+        .max_open(10)
+        .into_iter()
+        .filter_map(std::result::Result::ok)
+        .filter(|entry| {
             entry.file_type().is_file()
                 && entry.path().extension().and_then(|ext| ext.to_str()) == Some("rs")
-        },
-    ) {
+        })
+    {
         catalog.push_str(&read_utf8(entry.path())?);
         catalog.push('\n');
     }
@@ -1076,6 +1082,7 @@ fn generate_docs_graph(workspace: &Workspace, out: &Path) -> Result<()> {
     let mut dirs = vec![docs_root.clone()];
     dirs.extend(
         WalkDir::new(&docs_root)
+            .max_open(10)
             .into_iter()
             .filter_map(std::result::Result::ok)
             .filter(|entry| entry.file_type().is_dir())
@@ -1131,6 +1138,7 @@ fn write_refresh_report(
     generator_command: &str,
 ) -> Result<()> {
     let mut files = WalkDir::new(content_root)
+        .max_open(10)
         .into_iter()
         .filter_map(std::result::Result::ok)
         .filter(|entry| entry.file_type().is_file())
@@ -1205,7 +1213,7 @@ fn replace_dir(src: &Path, dst: &Path) -> Result<()> {
 
 fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<()> {
     bijux_dna_infra::ensure_dir(dst).with_context(|| format!("create {}", dst.display()))?;
-    for entry in WalkDir::new(src).into_iter().filter_map(std::result::Result::ok) {
+    for entry in WalkDir::new(src).max_open(10).into_iter().filter_map(std::result::Result::ok) {
         let path = entry.path();
         let rel = path.strip_prefix(src).context("strip copy source prefix")?;
         if rel.as_os_str().is_empty() {
@@ -1230,6 +1238,7 @@ fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<()> {
 fn config_tree_snapshot_text(workspace: &Workspace) -> Result<String> {
     let configs_root = workspace.path("configs");
     let mut files = WalkDir::new(&configs_root)
+        .max_open(10)
         .into_iter()
         .filter_map(std::result::Result::ok)
         .filter(|entry| entry.file_type().is_file())
@@ -1299,6 +1308,7 @@ fn glob_count(dir: PathBuf, suffix: &str) -> Result<usize> {
     }
     let wanted = suffix.trim_start_matches('*');
     Ok(WalkDir::new(dir)
+        .max_open(10)
         .into_iter()
         .filter_map(std::result::Result::ok)
         .filter(|entry| entry.file_type().is_file())

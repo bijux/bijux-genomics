@@ -3,7 +3,7 @@ fn no_execution_details() {
     let root = crate::support::crate_root("bijux-dna-stage-contract")
         .map_or_else(|err| panic!("resolve crate src: {err}"), |root| root.join("src"));
     let mut offenders = Vec::new();
-    for entry in walkdir::WalkDir::new(root).into_iter().filter_map(Result::ok) {
+    for entry in walkdir::WalkDir::new(root).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }

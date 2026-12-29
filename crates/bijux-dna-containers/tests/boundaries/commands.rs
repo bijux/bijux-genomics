@@ -70,7 +70,7 @@ fn documented_process_files(commands_doc: &str) -> BTreeSet<PathBuf> {
 
 fn actual_process_files(root: &Path) -> BTreeSet<PathBuf> {
     let mut files = BTreeSet::new();
-    for entry in WalkDir::new(root.join("src")).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(root.join("src")).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }

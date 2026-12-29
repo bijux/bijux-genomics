@@ -38,6 +38,7 @@ fn policy__contracts__policy_layer_split_policy__operational_configs_do_not_decl
 
     for rel in ["configs/runtime", "configs/logging", "configs/hpc"] {
         for entry in WalkDir::new(root.join(rel))
+            .max_open(10)
             .into_iter()
             .filter_map(Result::ok)
             .filter(|entry| entry.file_type().is_file())

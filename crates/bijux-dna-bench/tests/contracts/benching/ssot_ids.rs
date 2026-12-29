@@ -124,6 +124,7 @@ fn benchmark_references_canonical_ids() {
         .join("src");
     let mut offenders = Vec::new();
     for entry in walkdir::WalkDir::new(&root)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.path().extension().is_some_and(|ext| ext == "rs"))

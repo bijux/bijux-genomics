@@ -25,6 +25,7 @@ fn policy__contracts__snapshot_hygiene_policy__snapshots_avoid_hostnames_and_wal
     .expect("regex");
     let mut offenders = Vec::new();
     for entry in WalkDir::new(&snapshots_root)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())

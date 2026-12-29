@@ -1083,6 +1083,7 @@ pub(super) fn check_license_index_generated(
 fn generate_network_usage_content(workspace: &Workspace) -> Result<String> {
     let mut items = Vec::new();
     let mut recipe_paths = walkdir::WalkDir::new(workspace.path("containers"))
+        .max_open(10)
         .into_iter()
         .filter_map(std::result::Result::ok)
         .filter(|entry| entry.file_type().is_file())

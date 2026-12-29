@@ -41,6 +41,7 @@ pub fn list_yaml_files(path: &Path) -> Result<Vec<PathBuf>> {
         return Ok(Vec::new());
     }
     let mut files = WalkDir::new(path)
+        .max_open(10)
         .into_iter()
         .filter_map(std::result::Result::ok)
         .filter(|entry| entry.file_type().is_file())

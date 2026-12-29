@@ -95,7 +95,7 @@ pub(crate) fn bind_tools(workspace: &Workspace, names: &[String]) -> Result<Vec<
             let output = ProcessRunner::new(workspace).run_owned(compiler.to_str().context("rustc path")?, &["--print".into(), "sysroot".into()])?;
             ensure!(output.status.success(), "Rust sysroot binding failed");
             let root = PathBuf::from(String::from_utf8(output.stdout)?.trim()).join("lib");
-            for entry in walkdir::WalkDir::new(root).follow_links(false) {
+            for entry in walkdir::WalkDir::new(root).max_open(10).follow_links(false) {
                 let entry = entry?;
                 if entry.file_type().is_file() {
                     let path = entry.path().canonicalize()?;

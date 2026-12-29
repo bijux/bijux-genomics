@@ -43,7 +43,9 @@ pub(super) fn docs_check_doc_assets(
     ensure_help_only("check-doc-assets", args)?;
     let docs_root = workspace.path("docs");
     let mut offenders = Vec::new();
-    for entry in WalkDir::new(&docs_root).into_iter().filter_map(std::result::Result::ok) {
+    for entry in
+        WalkDir::new(&docs_root).max_open(10).into_iter().filter_map(std::result::Result::ok)
+    {
         if !entry.file_type().is_file() {
             continue;
         }
@@ -73,7 +75,9 @@ pub(super) fn docs_check_doc_depth(
     let non_goals = Regex::new(r"(?mi)^##\s+Non-goals\s*$")?;
     let contracts = Regex::new(r"(?mi)^##\s+Contracts\s*$")?;
     let mut violations = Vec::new();
-    for entry in WalkDir::new(&docs_root).into_iter().filter_map(std::result::Result::ok) {
+    for entry in
+        WalkDir::new(&docs_root).max_open(10).into_iter().filter_map(std::result::Result::ok)
+    {
         if !entry.file_type().is_file() {
             continue;
         }
@@ -130,7 +134,9 @@ pub(super) fn docs_check_doc_links(
     let link_re = Regex::new(r"\[[^\]]*\]\(([^)]+)\)")?;
     let mut missing = Vec::new();
     let mut publication = Vec::new();
-    for entry in WalkDir::new(&docs_root).into_iter().filter_map(std::result::Result::ok) {
+    for entry in
+        WalkDir::new(&docs_root).max_open(10).into_iter().filter_map(std::result::Result::ok)
+    {
         if !entry.file_type().is_file()
             || entry.path().extension().and_then(|ext| ext.to_str()) != Some("md")
         {
@@ -309,7 +315,9 @@ pub(super) fn docs_check_docs_graph(
         }
     }
     let link_re = Regex::new(r"\[[^\]]*\]\(([^)]+)\)")?;
-    for entry in WalkDir::new(&docs_root).into_iter().filter_map(std::result::Result::ok) {
+    for entry in
+        WalkDir::new(&docs_root).max_open(10).into_iter().filter_map(std::result::Result::ok)
+    {
         if !entry.file_type().is_file()
             || entry.path().extension().and_then(|ext| ext.to_str()) != Some("md")
         {
@@ -348,6 +356,7 @@ pub(super) fn docs_check_docs_graph(
     }
     for dir in std::iter::once(docs_root.clone()).chain(
         WalkDir::new(&docs_root)
+            .max_open(10)
             .into_iter()
             .filter_map(std::result::Result::ok)
             .filter(|entry| entry.file_type().is_dir())
@@ -366,6 +375,7 @@ pub(super) fn docs_check_docs_graph(
         }
     }
     let all_docs = WalkDir::new(&docs_root)
+        .max_open(10)
         .into_iter()
         .filter_map(std::result::Result::ok)
         .filter(|entry| {
@@ -460,6 +470,7 @@ pub(super) fn docs_check_domain_doc_references(
     }
     let mut errors = Vec::new();
     for entry in WalkDir::new(workspace.path("docs"))
+        .max_open(10)
         .into_iter()
         .filter_map(std::result::Result::ok)
         .filter(|entry| entry.file_type().is_file())
@@ -510,6 +521,7 @@ pub(super) fn docs_check_generated_docs(
         ensure_generated_header(workspace, rel, &mut errors)?;
     }
     for entry in WalkDir::new(workspace.path("docs"))
+        .max_open(10)
         .into_iter()
         .filter_map(std::result::Result::ok)
         .filter(|entry| entry.file_type().is_file())
@@ -624,6 +636,7 @@ pub(super) fn docs_check_no_placeholder_language(
     let re = Regex::new(placeholder_pattern)?;
     let mut violations = Vec::new();
     for entry in WalkDir::new(workspace.path("docs"))
+        .max_open(10)
         .into_iter()
         .filter_map(std::result::Result::ok)
         .filter(|entry| entry.file_type().is_file())

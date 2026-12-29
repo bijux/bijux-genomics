@@ -63,7 +63,7 @@ fn policy__boundaries__docs_spine__no_docs_under_src() {
         if !src.exists() {
             continue;
         }
-        for entry in WalkDir::new(&src) {
+        for entry in WalkDir::new(&src).max_open(10) {
             let entry = entry.expect("walk src");
             if entry.file_type().is_file()
                 && entry.path().extension().and_then(|ext| ext.to_str()) == Some("md")
@@ -143,7 +143,7 @@ fn policy__boundaries__docs_spine__root_docs_style_template() {
         root.join("50-reference"),
     ];
     for dir in roots {
-        for entry in WalkDir::new(&dir) {
+        for entry in WalkDir::new(&dir).max_open(10) {
             let entry = entry.expect("walk docs");
             if !entry.file_type().is_file() {
                 continue;

@@ -68,7 +68,9 @@ fn policy__root__guardrails__missing_source_tree_is_rejected() {
         must_fail(bijux_dna_policies::check(&crate_root, &GuardrailConfig::default()), "no src");
 
     assert!(
-        err.to_string().contains("No such file") || err.to_string().contains("os error"),
+        err.chain().any(|cause| cause
+            .downcast_ref::<std::io::Error>()
+            .is_some_and(|error| error.kind() == std::io::ErrorKind::NotFound)),
         "unexpected guardrail error: {err}"
     );
 }

@@ -33,6 +33,7 @@ fn policy__boundaries__no_empty_dirs_policy__no_empty_or_placeholder_dirs() {
     let mut offenders = Vec::new();
     for crate_root in support::crate_roots() {
         for entry in WalkDir::new(&crate_root)
+            .max_open(10)
             .into_iter()
             .filter_map(Result::ok)
             .filter(|entry| entry.file_type().is_dir())

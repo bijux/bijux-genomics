@@ -974,6 +974,7 @@ pub(in super::super) fn tooling_validate_frontend_mini_domain_stacks(
         errors.push(format!("{authenticity_stage} compatible_tools mismatch: {tools:?}"));
     }
     for entry in WalkDir::new(workspace.path("domain/bam/fixtures/bam.authenticity"))
+        .max_open(10)
         .into_iter()
         .filter_map(std::result::Result::ok)
     {

@@ -15,7 +15,7 @@ fn policy__contracts__planner_data_driven_catalog_policy__core_catalogs_do_not_u
 
     let mut offenders = Vec::new();
     for target in targets {
-        for entry in WalkDir::new(&target).into_iter().filter_map(Result::ok) {
+        for entry in WalkDir::new(&target).max_open(10).into_iter().filter_map(Result::ok) {
             let path = entry.path();
             if !entry.file_type().is_file() {
                 continue;

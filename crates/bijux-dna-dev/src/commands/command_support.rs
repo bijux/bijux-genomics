@@ -22,8 +22,10 @@ pub(crate) fn fail(check: &CheckDefinition, detail: impl Into<String>) -> Result
 #[allow(clippy::unnecessary_wraps)]
 pub(crate) fn make_files(workspace: &Workspace) -> Result<Vec<PathBuf>> {
     let mut files = vec![workspace.path("Makefile")];
-    for entry in
-        WalkDir::new(workspace.path("makes")).into_iter().filter_map(std::result::Result::ok)
+    for entry in WalkDir::new(workspace.path("makes"))
+        .max_open(10)
+        .into_iter()
+        .filter_map(std::result::Result::ok)
     {
         if !entry.file_type().is_file() {
             continue;

@@ -327,7 +327,9 @@ pub(crate) fn check_hidden_tmp_usage(
         [workspace.path("crates/bijux-dna-api/src"), workspace.path("crates/bijux-dna-runner/src")];
     let mut violations = Vec::new();
     for root in roots {
-        for entry in WalkDir::new(&root).into_iter().filter_map(std::result::Result::ok) {
+        for entry in
+            WalkDir::new(&root).max_open(10).into_iter().filter_map(std::result::Result::ok)
+        {
             if !entry.file_type().is_file() {
                 continue;
             }
@@ -360,7 +362,7 @@ pub(crate) fn check_hpc_safety(
         return pass(check, "legacy hpc automation surface is absent");
     }
     let mut violations = Vec::new();
-    for entry in WalkDir::new(&root).into_iter().filter_map(std::result::Result::ok) {
+    for entry in WalkDir::new(&root).max_open(10).into_iter().filter_map(std::result::Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }
@@ -506,7 +508,9 @@ pub(crate) fn check_no_target_paths_in_tests(
     ];
     let mut offenders = Vec::new();
     for root in [workspace.path("crates"), workspace.path("makes")] {
-        for entry in WalkDir::new(&root).into_iter().filter_map(std::result::Result::ok) {
+        for entry in
+            WalkDir::new(&root).max_open(10).into_iter().filter_map(std::result::Result::ok)
+        {
             if !entry.file_type().is_file() {
                 continue;
             }
@@ -557,7 +561,9 @@ pub(crate) fn check_no_user_path_literals(
     offenders.extend(embedded_workspace_mirror_roots(&workspace.root)?);
     offenders.extend(product_user_path_literal_offenders(&workspace.root)?);
     for root in [workspace.path("crates"), workspace.path("makes")] {
-        for entry in WalkDir::new(&root).into_iter().filter_map(std::result::Result::ok) {
+        for entry in
+            WalkDir::new(&root).max_open(10).into_iter().filter_map(std::result::Result::ok)
+        {
             if !entry.file_type().is_file() {
                 continue;
             }
@@ -612,8 +618,11 @@ fn product_user_path_literal_offenders(root: &std::path::Path) -> Result<Vec<Str
     let mut offenders = Vec::new();
     for product_root in ["benchmarks", "containers"] {
         let path = root.join(product_root);
-        for entry in
-            WalkDir::new(&path).follow_links(false).into_iter().filter_map(std::result::Result::ok)
+        for entry in WalkDir::new(&path)
+            .max_open(10)
+            .follow_links(false)
+            .into_iter()
+            .filter_map(std::result::Result::ok)
         {
             if !entry.file_type().is_file() {
                 continue;
@@ -711,8 +720,11 @@ fn governed_product_root_offenders(
         }
     }
 
-    for entry in
-        WalkDir::new(&path).follow_links(false).into_iter().filter_map(std::result::Result::ok)
+    for entry in WalkDir::new(&path)
+        .max_open(10)
+        .follow_links(false)
+        .into_iter()
+        .filter_map(std::result::Result::ok)
     {
         if entry.path() == path || !entry.file_type().is_dir() {
             continue;
@@ -943,8 +955,10 @@ pub(crate) fn check_rustflags_consistency(
     check: &CheckDefinition,
 ) -> Result<CheckOutcome> {
     let mut violations = Vec::new();
-    for entry in
-        WalkDir::new(workspace.path("crates")).into_iter().filter_map(std::result::Result::ok)
+    for entry in WalkDir::new(workspace.path("crates"))
+        .max_open(10)
+        .into_iter()
+        .filter_map(std::result::Result::ok)
     {
         if !entry.file_type().is_file() {
             continue;
@@ -966,7 +980,9 @@ pub(crate) fn check_rustflags_consistency(
             }
             continue;
         }
-        for entry in WalkDir::new(&path).into_iter().filter_map(std::result::Result::ok) {
+        for entry in
+            WalkDir::new(&path).max_open(10).into_iter().filter_map(std::result::Result::ok)
+        {
             if !entry.file_type().is_file() {
                 continue;
             }
@@ -1025,7 +1041,9 @@ fn public_make_targets(readme: &str) -> BTreeSet<String> {
 
 fn repo_readme_paths(workspace: &Workspace) -> Vec<String> {
     let mut paths = Vec::new();
-    for entry in WalkDir::new(&workspace.root).into_iter().filter_map(std::result::Result::ok) {
+    for entry in
+        WalkDir::new(&workspace.root).max_open(10).into_iter().filter_map(std::result::Result::ok)
+    {
         let rel = workspace.rel(entry.path()).display().to_string();
         if rel.starts_with(".bijux/shared/")
             || rel.starts_with("artifacts/")

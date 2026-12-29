@@ -134,7 +134,7 @@ fn parse_boundary_contract() -> BTreeMap<String, BTreeSet<String>> {
 }
 
 fn rs_files_under(path: &Path) -> Vec<PathBuf> {
-    WalkDir::new(path)
+    WalkDir::new(path).max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())

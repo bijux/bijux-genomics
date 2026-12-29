@@ -13,7 +13,7 @@ fn runtime_emits_use_canonical_json_writer() {
         concat!("serde_json::", "to_vec_pretty"),
         concat!("atomic_write_", "json("),
     ];
-    for entry in WalkDir::new(root).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(root).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }

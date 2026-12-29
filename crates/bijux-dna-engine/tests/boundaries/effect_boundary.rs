@@ -11,7 +11,7 @@ fn engine_is_orchestrator_only() {
         concat!("appt", "ainer"),
         "singularity",
     ];
-    for entry in WalkDir::new(root).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(root).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }

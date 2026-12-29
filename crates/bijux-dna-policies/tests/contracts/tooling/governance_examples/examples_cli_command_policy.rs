@@ -13,7 +13,7 @@ fn policy__contracts__examples_cli_command_policy__examples_use_existing_cli_com
         ["run", "plan", "explain", "analyze", "bench", "env", "registry", "corpus", "status"];
 
     let mut offenders = Vec::new();
-    for entry in walkdir::WalkDir::new(&examples).into_iter().filter_map(Result::ok) {
+    for entry in walkdir::WalkDir::new(&examples).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }

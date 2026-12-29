@@ -10,7 +10,7 @@ fn policy__contracts__apptainer_runtime_entrypoint_policy__python_java_defs_have
     let root = support::workspace_root().join("containers").join("apptainer");
     let mut offenders = Vec::new();
 
-    for entry in WalkDir::new(&root) {
+    for entry in WalkDir::new(&root).max_open(10) {
         let Ok(entry) = entry else { continue };
         let path = entry.path();
         if !entry.file_type().is_file()

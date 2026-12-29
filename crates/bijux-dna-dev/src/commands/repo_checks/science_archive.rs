@@ -25,7 +25,7 @@ pub(super) fn science_tree_offenders(workspace: &Workspace) -> Result<Vec<String
         return Ok(Vec::new());
     }
     let mut offenders = Vec::new();
-    let mut entries = WalkDir::new(science).follow_links(false).into_iter();
+    let mut entries = WalkDir::new(science).max_open(10).follow_links(false).into_iter();
     while let Some(entry) = entries.next() {
         let entry = entry?;
         let relative = workspace.rel(entry.path());

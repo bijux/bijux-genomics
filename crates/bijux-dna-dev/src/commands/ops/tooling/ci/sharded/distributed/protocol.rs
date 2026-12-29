@@ -95,7 +95,7 @@ pub(super) fn fingerprint(path: &Path) -> Result<FileInput> {
 pub(super) fn extracted_inputs(root: &Path) -> Result<BTreeMap<PathBuf, FileInput>> {
     ensure!(root.is_absolute() && root.canonicalize()? == root, "archive root is redirected");
     let mut inputs = BTreeMap::new();
-    for entry in walkdir::WalkDir::new(root).follow_links(false) {
+    for entry in walkdir::WalkDir::new(root).max_open(10).follow_links(false) {
         let entry = entry?;
         ensure!(!entry.file_type().is_symlink(), "archive input is a symbolic link");
         if entry.file_type().is_file() {

@@ -38,7 +38,7 @@ fn command_spawning_is_confined_to_runner_and_env_tooling() {
         concat!("tokio::process::", "Command"),
     ];
 
-    for entry in WalkDir::new(root.join("crates")).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(root.join("crates")).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }
@@ -72,7 +72,7 @@ fn runner_scheduler_paths_do_not_sleep() {
     let root = workspace_root().join("crates/bijux-dna-runner/src");
     let mut offenders = Vec::new();
 
-    for entry in WalkDir::new(root).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(root).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file()
             || entry.path().extension().and_then(|extension| extension.to_str()) != Some("rs")
         {

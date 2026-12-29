@@ -10,6 +10,7 @@ fn vanished_observed_file_does_not_fail_the_guard() -> Result<()> {
     let path = root.path().join("atomic-output");
     std::fs::write(&path, b"oversized")?;
     let observed = walkdir::WalkDir::new(&path)
+        .max_open(10)
         .into_iter()
         .next()
         .transpose()?

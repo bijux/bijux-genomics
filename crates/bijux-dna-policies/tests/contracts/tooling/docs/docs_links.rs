@@ -31,7 +31,7 @@ fn resolve_link(base: &Path, link: &str) -> Option<PathBuf> {
 #[test]
 fn policy__contracts__docs_links__docs_links_are_resolvable() {
     let root = docs_root();
-    for entry in WalkDir::new(&root) {
+    for entry in WalkDir::new(&root).max_open(10) {
         let entry = entry.expect("walk docs");
         if !entry.file_type().is_file() {
             continue;

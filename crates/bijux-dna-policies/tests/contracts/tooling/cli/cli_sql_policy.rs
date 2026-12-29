@@ -15,6 +15,7 @@ fn policy__contracts__cli_sql_policy__cli_has_no_direct_sql_or_db_driver_usage()
     let mut offenders = Vec::new();
 
     for entry in WalkDir::new(&cli_src)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())

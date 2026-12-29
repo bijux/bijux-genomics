@@ -188,7 +188,7 @@ fn policy__contracts__command_spawn_policy__command_spawning_is_confined_to_runn
     let mut offenders = Vec::new();
     let needles = ["std::process::Command", "Command::new"];
 
-    for entry in WalkDir::new(root.join("crates")).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(root.join("crates")).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }
@@ -229,7 +229,7 @@ fn policy__contracts__command_spawn_policy__crate_tests_do_not_spawn_external_co
         "bollard::",
     ];
 
-    for entry in WalkDir::new(root.join("crates")).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(root.join("crates")).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }
@@ -487,7 +487,7 @@ fn policy__contracts__command_spawn_policy__bijux_dna_tests_use_prebuilt_cli() {
     let tests_root = workspace_root().join("crates/bijux-dna/tests");
     let mut offenders = Vec::new();
 
-    for entry in WalkDir::new(tests_root).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(tests_root).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file()
             || entry.path().extension().and_then(|ext| ext.to_str()) != Some("rs")
         {

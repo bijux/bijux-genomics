@@ -207,7 +207,7 @@ pub(super) fn build_combined_toy_report(run_root: &Path, selected: &[&str]) -> R
 
 pub(super) fn copy_dir_all(src: &Path, dst: &Path) -> Result<()> {
     bijux_dna_infra::ensure_dir(dst).with_context(|| format!("create {}", dst.display()))?;
-    for entry in WalkDir::new(src).into_iter().filter_map(std::result::Result::ok) {
+    for entry in WalkDir::new(src).max_open(10).into_iter().filter_map(std::result::Result::ok) {
         let rel = match entry.path().strip_prefix(src) {
             Ok(rel) => rel,
             Err(_) => continue,

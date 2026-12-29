@@ -633,6 +633,7 @@ pub(super) fn write_frontend_security_summary_with_scanner(
         return Err(anyhow!("frontend security summary requires grype or trivy per policy"));
     }
     let manifests = WalkDir::new(out_dir)
+        .max_open(10)
         .max_depth(1)
         .into_iter()
         .filter_map(std::result::Result::ok)

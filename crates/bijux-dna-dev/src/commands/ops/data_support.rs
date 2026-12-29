@@ -111,6 +111,7 @@ pub(super) fn sorted_unique(values: Vec<String>) -> Vec<String> {
 
 pub(super) fn find_first_named_file(base: &Path, name: &str) -> Option<PathBuf> {
     let mut matches = WalkDir::new(base)
+        .max_open(10)
         .into_iter()
         .filter_map(std::result::Result::ok)
         .filter(|entry| entry.file_type().is_file())

@@ -12,7 +12,7 @@ pub(super) fn collect_rs_files(dir: &Path) -> Result<Vec<PathBuf>> {
         dir.display()
     );
     let mut files = Vec::new();
-    for entry in WalkDir::new(dir) {
+    for entry in WalkDir::new(dir).max_open(10) {
         let entry =
             entry.with_context(|| format!("walk required Rust source {}", dir.display()))?;
         anyhow::ensure!(

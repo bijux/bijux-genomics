@@ -58,7 +58,9 @@ fn policy__contracts__contract_authority_policy__param_schema_ids_are_not_hardco
     )
     .expect("compile regex");
     let mut offenders = Vec::new();
-    for entry in walkdir::WalkDir::new(root.join("crates")).into_iter().filter_map(Result::ok) {
+    for entry in
+        walkdir::WalkDir::new(root.join("crates")).max_open(10).into_iter().filter_map(Result::ok)
+    {
         let path = entry.path();
         if !entry.file_type().is_file() {
             continue;

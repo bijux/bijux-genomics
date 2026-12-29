@@ -191,6 +191,7 @@ fn path_relative_to_repo(repo_root: &Path, path: &Path) -> String {
 
 fn scan_missing_output_markers(root: &Path) -> bool {
     walkdir::WalkDir::new(root)
+        .max_open(10)
         .into_iter()
         .flatten()
         .filter(|entry| entry.file_type().is_file())

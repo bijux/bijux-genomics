@@ -88,7 +88,7 @@ fn publishable_benchmark_authorities_exclude_disposable_data_roots() -> Result<(
     let mut violations = Vec::new();
     for relative_root in AUTHORITY_ROOTS {
         let authority_root = repository_root.join(relative_root);
-        for entry in WalkDir::new(&authority_root).sort_by_file_name() {
+        for entry in WalkDir::new(&authority_root).max_open(10).sort_by_file_name() {
             let entry = entry.with_context(|| format!("walk {}", authority_root.display()))?;
             if !entry.file_type().is_file() {
                 continue;

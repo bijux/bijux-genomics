@@ -283,7 +283,7 @@ fn require_regular_artifact(path: &Path) -> Result<()> {
     }
     if metadata.is_dir() {
         let mut files = 0_usize;
-        for entry in walkdir::WalkDir::new(path).min_depth(1).follow_links(false) {
+        for entry in walkdir::WalkDir::new(path).max_open(10).min_depth(1).follow_links(false) {
             let entry = entry.context("walk normalization directory artifact")?;
             if entry.file_type().is_symlink()
                 || (!entry.file_type().is_file() && !entry.file_type().is_dir())

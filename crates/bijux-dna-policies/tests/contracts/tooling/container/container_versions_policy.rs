@@ -39,7 +39,9 @@ fn policy__contracts__container_versions_policy__each_container_definition_has_v
         .unwrap_or_else(|| panic!("{} must be TOML table", versions_path.display()));
 
     let mut expected = BTreeSet::new();
-    for entry in WalkDir::new(root.join("containers/docker")).into_iter().filter_map(Result::ok) {
+    for entry in
+        WalkDir::new(root.join("containers/docker")).max_open(10).into_iter().filter_map(Result::ok)
+    {
         if !entry.file_type().is_file() {
             continue;
         }
@@ -48,7 +50,10 @@ fn policy__contracts__container_versions_policy__each_container_definition_has_v
             expected.insert(id.to_string());
         }
     }
-    for entry in WalkDir::new(root.join("containers/apptainer")).into_iter().filter_map(Result::ok)
+    for entry in WalkDir::new(root.join("containers/apptainer"))
+        .max_open(10)
+        .into_iter()
+        .filter_map(Result::ok)
     {
         if !entry.file_type().is_file() {
             continue;
@@ -97,7 +102,9 @@ fn policy__contracts__container_versions_policy__no_latest_floating_or_unpinned_
     let root = support::workspace_root();
     let mut offenders = Vec::new();
 
-    for entry in WalkDir::new(root.join("containers/docker")).into_iter().filter_map(Result::ok) {
+    for entry in
+        WalkDir::new(root.join("containers/docker")).max_open(10).into_iter().filter_map(Result::ok)
+    {
         if !entry.file_type().is_file() {
             continue;
         }
@@ -125,7 +132,10 @@ fn policy__contracts__container_versions_policy__no_latest_floating_or_unpinned_
         }
     }
 
-    for entry in WalkDir::new(root.join("containers/apptainer")).into_iter().filter_map(Result::ok)
+    for entry in WalkDir::new(root.join("containers/apptainer"))
+        .max_open(10)
+        .into_iter()
+        .filter_map(Result::ok)
     {
         if !entry.file_type().is_file() {
             continue;

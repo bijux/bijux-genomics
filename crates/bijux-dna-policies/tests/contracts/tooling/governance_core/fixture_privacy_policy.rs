@@ -15,6 +15,7 @@ fn policy__contracts__fixture_privacy_policy__fixtures_do_not_embed_absolute_hos
     let absolute_path = Regex::new(r"(/Users/|/home/|[A-Za-z]:\\)").expect("regex");
     let mut offenders = Vec::new();
     for entry in WalkDir::new(&fixtures_root)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())

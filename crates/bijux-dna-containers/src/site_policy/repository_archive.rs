@@ -504,7 +504,7 @@ fn make_path_read_only(path: &Path) -> Result<()> {
 }
 
 fn make_tree_read_only(path: &Path) -> Result<()> {
-    for entry in WalkDir::new(path).contents_first(true).follow_links(false) {
+    for entry in WalkDir::new(path).max_open(10).contents_first(true).follow_links(false) {
         let entry = entry?;
         if !entry.file_type().is_symlink() {
             make_path_read_only(entry.path())?;
@@ -514,12 +514,12 @@ fn make_tree_read_only(path: &Path) -> Result<()> {
 }
 
 fn make_tree_owner_writable(path: &Path) -> Result<()> {
-    for entry in WalkDir::new(path).follow_links(false) {
+    for entry in WalkDir::new(path).max_open(10).follow_links(false) {
         let entry = entry?;
         if entry.file_type().is_symlink() {
             continue;
         }
-        let metadata = entry.metadata()?;
+        let metadata = std::fs::symlink_metadata(entry.path())?;
         let mut permissions = metadata.permissions();
         permissions
             .set_mode(permissions.mode() | if entry.file_type().is_dir() { 0o700 } else { 0o200 });

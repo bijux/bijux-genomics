@@ -20,6 +20,7 @@ pub(in super::super) fn check_tool_name_collision(
     let docker_ids = docker_tool_ids(workspace)?;
     let apptainer_ids = apptainer_tool_ids(workspace);
     let domain_ids = walkdir::WalkDir::new(workspace.path("domain"))
+        .max_open(10)
         .into_iter()
         .filter_map(std::result::Result::ok)
         .filter(|entry| entry.file_type().is_file())
@@ -400,7 +401,9 @@ pub(in super::super) fn check_hpc_image_naming(
     }
     let hpc_root = workspace.path("artifacts/containers/hpc");
     if hpc_root.exists() {
-        for entry in WalkDir::new(&hpc_root).into_iter().filter_map(std::result::Result::ok) {
+        for entry in
+            WalkDir::new(&hpc_root).max_open(10).into_iter().filter_map(std::result::Result::ok)
+        {
             let path = entry.path();
             if !entry.file_type().is_file()
                 || path.extension().and_then(|ext| ext.to_str()) != Some("sif")
@@ -684,6 +687,7 @@ pub(in super::super) fn check_docker_context(
             continue;
         }
         for entry in walkdir::WalkDir::new(&root)
+            .max_open(10)
             .into_iter()
             .filter_map(std::result::Result::ok)
             .filter(|entry| entry.file_type().is_file())

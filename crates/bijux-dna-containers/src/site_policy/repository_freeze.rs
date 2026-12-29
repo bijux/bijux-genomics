@@ -92,6 +92,7 @@ fn estimated_snapshot_inodes(
     checkout_paths: &[PathBuf],
 ) -> Result<u64> {
     let git_metadata_inodes = WalkDir::new(active_repository.join(".git"))
+        .max_open(10)
         .follow_links(false)
         .into_iter()
         .try_fold(0_u64, |count, entry| {
@@ -332,13 +333,13 @@ fn create_snapshot(
 }
 
 fn make_snapshot_read_only(target: &Path) -> Result<()> {
-    for entry in WalkDir::new(target).contents_first(true).follow_links(false) {
+    for entry in WalkDir::new(target).max_open(10).contents_first(true).follow_links(false) {
         let entry =
             entry.with_context(|| format!("walk frozen repository {}", target.display()))?;
         if entry.file_type().is_symlink() {
             continue;
         }
-        let metadata = entry.metadata().with_context(|| {
+        let metadata = std::fs::symlink_metadata(entry.path()).with_context(|| {
             format!("inspect frozen repository path {}", entry.path().display())
         })?;
         let mut permissions = metadata.permissions();
@@ -351,14 +352,14 @@ fn make_snapshot_read_only(target: &Path) -> Result<()> {
 }
 
 fn verify_read_only_snapshot(target: &Path) -> Result<()> {
-    for entry in WalkDir::new(target).follow_links(false) {
+    for entry in WalkDir::new(target).max_open(10).follow_links(false) {
         let entry =
             entry.with_context(|| format!("walk frozen repository {}", target.display()))?;
         if entry.file_type().is_symlink() {
             continue;
         }
         ensure!(
-            entry.metadata()?.permissions().mode() & 0o222 == 0,
+            std::fs::symlink_metadata(entry.path())?.permissions().mode() & 0o222 == 0,
             "frozen repository path remains writable: {}",
             entry.path().display()
         );
@@ -443,12 +444,17 @@ fn remove_incomplete_snapshot(target: &Path) -> bool {
     if target.symlink_metadata().is_err() {
         return true;
     }
-    for entry in WalkDir::new(target).contents_first(true).follow_links(false).into_iter().flatten()
+    for entry in WalkDir::new(target)
+        .max_open(10)
+        .contents_first(true)
+        .follow_links(false)
+        .into_iter()
+        .flatten()
     {
         if entry.file_type().is_symlink() {
             continue;
         }
-        if let Ok(metadata) = entry.metadata() {
+        if let Ok(metadata) = std::fs::symlink_metadata(entry.path()) {
             let mut permissions = metadata.permissions();
             let owner_mode = if entry.file_type().is_dir() { 0o700 } else { 0o200 };
             permissions.set_mode(permissions.mode() | owner_mode);
@@ -464,7 +470,10 @@ mod tests {
 
     use anyhow::{ensure, Context, Result};
 
-    use super::{estimated_snapshot_inodes, required_freeze_inodes};
+    use super::{
+        estimated_snapshot_inodes, make_snapshot_read_only, remove_incomplete_snapshot,
+        required_freeze_inodes, verify_read_only_snapshot,
+    };
 
     fn git(repository: &std::path::Path, arguments: &[&str]) -> Result<String> {
         let output = Command::new("git").arg("-C").arg(repository).args(arguments).output()?;
@@ -475,6 +484,45 @@ mod tests {
             String::from_utf8_lossy(&output.stderr)
         );
         Ok(String::from_utf8(output.stdout)?.trim().to_string())
+    }
+
+    #[test]
+    fn deep_snapshot_traversal_respects_file_descriptor_limit() -> Result<()> {
+        const CHILD_ENV: &str = "BIJUX_TEST_DEEP_SNAPSHOT_CHILD";
+        const TEST_NAME: &str = "deep_snapshot_traversal_respects_file_descriptor_limit";
+        if std::env::var_os(CHILD_ENV).is_none() {
+            let root = tempfile::tempdir()?;
+            let output = Command::new("sh")
+                .args(["-c", "ulimit -n 64; exec \"$@\"", "sh"])
+                .arg(std::env::current_exe()?)
+                .args([TEST_NAME, "--nocapture"])
+                .env(CHILD_ENV, root.path())
+                .output()
+                .context("run deep snapshot under a bounded descriptor limit")?;
+            let cleaned = remove_incomplete_snapshot(root.path());
+            ensure!(cleaned, "remove bounded test snapshot");
+            ensure!(
+                output.status.success()
+                    && String::from_utf8_lossy(&output.stdout).contains("1 passed"),
+                "bounded snapshot test failed: {} {}",
+                String::from_utf8_lossy(&output.stdout),
+                String::from_utf8_lossy(&output.stderr)
+            );
+            return Ok(());
+        }
+
+        let root =
+            std::path::PathBuf::from(std::env::var_os(CHILD_ENV).context("missing snapshot path")?);
+        let mut leaf = root.clone();
+        for _ in 0..100 {
+            leaf.push("d");
+            std::fs::create_dir(&leaf)?;
+        }
+        std::fs::write(leaf.join("data"), b"complete")?;
+        make_snapshot_read_only(&root)?;
+        verify_read_only_snapshot(&root)?;
+        ensure!(leaf.join("data").is_file(), "deep snapshot leaf was not retained");
+        Ok(())
     }
 
     #[test]

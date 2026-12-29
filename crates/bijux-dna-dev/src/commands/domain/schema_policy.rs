@@ -440,6 +440,7 @@ pub(super) fn check_domain_schema(workspace: &Workspace) -> Result<DomainCommand
 
         let mut fixture_pairs = BTreeSet::new();
         for fixture in WalkDir::new(dom_dir.join("fixtures"))
+            .max_open(10)
             .into_iter()
             .filter_map(std::result::Result::ok)
             .filter(|entry| entry.file_type().is_file())
@@ -562,6 +563,7 @@ pub(super) fn check_external_tool_policy(workspace: &Workspace) -> Result<Domain
     let mut errors = Vec::new();
     for dom_dir in domain_directories(workspace)? {
         for fixture in WalkDir::new(dom_dir.join("fixtures"))
+            .max_open(10)
             .into_iter()
             .filter_map(std::result::Result::ok)
             .filter(|entry| entry.file_type().is_file())

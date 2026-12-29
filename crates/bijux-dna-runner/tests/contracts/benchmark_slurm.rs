@@ -37,6 +37,7 @@ struct Fixture {
 impl Drop for Fixture {
     fn drop(&mut self) {
         for entry in walkdir::WalkDir::new(self.root.path())
+            .max_open(10)
             .contents_first(true)
             .follow_links(false)
             .into_iter()
@@ -45,7 +46,7 @@ impl Drop for Fixture {
             if entry.file_type().is_symlink() {
                 continue;
             }
-            if let Ok(metadata) = entry.metadata() {
+            if let Ok(metadata) = std::fs::symlink_metadata(entry.path()) {
                 let mut permissions = metadata.permissions();
                 permissions.set_mode(permissions.mode() | 0o200);
                 let _ = std::fs::set_permissions(entry.path(), permissions);

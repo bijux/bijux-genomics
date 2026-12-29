@@ -23,7 +23,7 @@ fn policy__boundaries__fixtures_policy__fixture_lint() {
             continue;
         }
 
-        for entry in WalkDir::new(&fixtures_root).into_iter().filter_map(Result::ok) {
+        for entry in WalkDir::new(&fixtures_root).max_open(10).into_iter().filter_map(Result::ok) {
             let path = entry.path();
             if entry.file_type().is_file() {
                 if path.parent() == Some(fixtures_root.as_path()) {
@@ -44,6 +44,7 @@ fn policy__boundaries__fixtures_policy__fixture_lint() {
         }
 
         for entry in WalkDir::new(&fixtures_root)
+            .max_open(10)
             .into_iter()
             .filter_map(Result::ok)
             .filter(|entry| entry.file_type().is_dir())

@@ -30,6 +30,7 @@ pub(super) fn walk_file_list(
     extension: Option<&str>,
 ) -> Result<String> {
     let mut files = WalkDir::new(workspace.path(root))
+        .max_open(10)
         .into_iter()
         .filter_map(std::result::Result::ok)
         .filter(|entry| entry.file_type().is_file())

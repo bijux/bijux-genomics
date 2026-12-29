@@ -15,7 +15,7 @@ fn policy__contracts__makefile_policies__only_root_makefile_exists() {
     if root_makefile.exists() {
         offenders.push(root_makefile.display().to_string());
     }
-    for entry in WalkDir::new(root.join("crates")).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(root.join("crates")).max_open(10).into_iter().filter_map(Result::ok) {
         if entry.file_type().is_file() && entry.file_name() == "Makefile.toml" {
             offenders.push(entry.path().display().to_string());
         }

@@ -347,6 +347,7 @@ fn policy__contracts__stage_executor_parity_policy__registry_and_ssot_are_consis
     }
 
     let always_refuse_markers = walkdir::WalkDir::new(root.join("crates"))
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|e| e.file_type().is_file())

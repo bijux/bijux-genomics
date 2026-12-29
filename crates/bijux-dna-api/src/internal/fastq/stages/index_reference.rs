@@ -221,7 +221,7 @@ fn collect_index_reference_files(index_root: &std::path::Path) -> Vec<IndexRefer
     if !index_root.exists() {
         return files;
     }
-    for entry in walkdir::WalkDir::new(index_root).into_iter().flatten() {
+    for entry in walkdir::WalkDir::new(index_root).max_open(10).into_iter().flatten() {
         if !entry.file_type().is_file() {
             continue;
         }

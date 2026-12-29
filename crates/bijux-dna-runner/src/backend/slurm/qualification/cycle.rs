@@ -987,14 +987,16 @@ fn discover_specifications(root: &Path) -> Result<BTreeMap<(String, String), Vec
         return Ok(BTreeMap::new());
     }
     let mut specifications = BTreeMap::new();
-    for entry in WalkDir::new(root).follow_links(false).into_iter().filter_entry(|entry| {
-        entry.depth() == 0
-            || !entry.file_type().is_dir()
-            || !matches!(
-                entry.file_name().to_str(),
-                Some(".attempt-archives" | ".attempt-archive-rollbacks")
-            )
-    }) {
+    for entry in
+        WalkDir::new(root).max_open(10).follow_links(false).into_iter().filter_entry(|entry| {
+            entry.depth() == 0
+                || !entry.file_type().is_dir()
+                || !matches!(
+                    entry.file_name().to_str(),
+                    Some(".attempt-archives" | ".attempt-archive-rollbacks")
+                )
+        })
+    {
         let entry = entry.with_context(|| format!("walk qualification root {}", root.display()))?;
         if !entry.file_type().is_file() || entry.file_name() != "qualification-spec.json" {
             continue;

@@ -21,7 +21,9 @@ pub(crate) fn check_artifact_env_contract(
     let snapshots = workspace.path("crates");
     let path_re = regex(r"/Users/|[A-Za-z]:\\\\Users\\\\")?;
     let mut leaks = Vec::new();
-    for entry in WalkDir::new(&snapshots).into_iter().filter_map(std::result::Result::ok) {
+    for entry in
+        WalkDir::new(&snapshots).max_open(10).into_iter().filter_map(std::result::Result::ok)
+    {
         if !entry.file_type().is_file() {
             continue;
         }
@@ -101,6 +103,7 @@ pub(crate) fn check_assets_reference_schema(
         Regex::new(r"^\s*[A-Za-z0-9_]+_ids:\s*$").context("compile preset key regex")?;
     let nested_key_re = Regex::new(r"^\s*[A-Za-z0-9_]+:\s*").context("compile nested key regex")?;
     let yaml_iter = WalkDir::new(&ref_root)
+        .max_open(10)
         .into_iter()
         .filter_map(std::result::Result::ok)
         .filter(|entry| entry.file_type().is_file())
@@ -229,7 +232,9 @@ pub(crate) fn check_no_fake_artifacts(
     let source_re = regex(r"placeholder|fake_artifact|dummy_artifact|stub_artifact")?;
     let mut hits = Vec::new();
     for root in source_roots {
-        for entry in WalkDir::new(&root).into_iter().filter_map(std::result::Result::ok) {
+        for entry in
+            WalkDir::new(&root).max_open(10).into_iter().filter_map(std::result::Result::ok)
+        {
             if !entry.file_type().is_file() {
                 continue;
             }
@@ -247,7 +252,9 @@ pub(crate) fn check_no_fake_artifacts(
         if !root.is_dir() {
             continue;
         }
-        for entry in WalkDir::new(&root).into_iter().filter_map(std::result::Result::ok) {
+        for entry in
+            WalkDir::new(&root).max_open(10).into_iter().filter_map(std::result::Result::ok)
+        {
             if !entry.file_type().is_file() {
                 continue;
             }

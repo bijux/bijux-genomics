@@ -14,7 +14,7 @@ fn cli_ci_profile_membership_is_bounded() -> anyhow::Result<()> {
             if !source_root.exists() {
                 continue;
             }
-            for file in WalkDir::new(&source_root).into_iter().filter_map(Result::ok) {
+            for file in WalkDir::new(&source_root).max_open(10).into_iter().filter_map(Result::ok) {
                 let path = file.path();
                 if !file.file_type().is_file()
                     || path.extension().and_then(|s| s.to_str()) != Some("rs")

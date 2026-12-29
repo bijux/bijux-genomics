@@ -39,6 +39,7 @@ fn production_code_has_no_forbidden_effects() {
 
 fn rust_source_files(root: &Path) -> Vec<PathBuf> {
     WalkDir::new(root)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())

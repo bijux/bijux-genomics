@@ -139,7 +139,7 @@ fn native_evidence_size(path: &Path) -> Result<(u64, u64)> {
     }
     let mut count = 0_u64;
     let mut bytes = 0_u64;
-    for entry in walkdir::WalkDir::new(path).follow_links(false).min_depth(1) {
+    for entry in walkdir::WalkDir::new(path).max_open(10).follow_links(false).min_depth(1) {
         let entry = entry.context("walk BAM damage native evidence")?;
         let metadata = fs::symlink_metadata(entry.path())?;
         if metadata.file_type().is_symlink() {

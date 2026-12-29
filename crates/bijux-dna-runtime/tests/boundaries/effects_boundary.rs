@@ -47,7 +47,7 @@ fn runtime_source_does_not_spawn_processes() {
         concat!("tokio::process::", "Command"),
     ];
 
-    for entry in WalkDir::new(&root).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(&root).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file()
             || entry.path().extension().and_then(|ext| ext.to_str()) != Some("rs")
         {

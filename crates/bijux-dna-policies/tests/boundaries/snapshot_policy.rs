@@ -40,6 +40,7 @@ fn policy__boundaries__snapshot_policy__snapshot_files_live_in_snapshots_dir() {
     let mut offenders = Vec::new();
     for crate_root in support::crate_roots() {
         for entry in WalkDir::new(&crate_root)
+            .max_open(10)
             .into_iter()
             .filter_map(Result::ok)
             .filter(|entry| entry.file_type().is_file())
@@ -85,6 +86,7 @@ fn policy__boundaries__snapshot_policy__snapshot_names_are_normalized() {
             continue;
         }
         for entry in WalkDir::new(&snapshots_dir)
+            .max_open(10)
             .into_iter()
             .filter_map(Result::ok)
             .filter(|entry| entry.file_type().is_file())
@@ -121,6 +123,7 @@ fn policy__boundaries__snapshot_policy__tests_document_snapshot_intent() {
     let mut offenders = Vec::new();
     for crate_root in support::crate_roots() {
         for entry in WalkDir::new(&crate_root)
+            .max_open(10)
             .into_iter()
             .filter_map(Result::ok)
             .filter(|entry| entry.file_type().is_file())

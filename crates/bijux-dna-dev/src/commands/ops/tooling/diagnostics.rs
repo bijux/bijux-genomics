@@ -20,6 +20,7 @@ pub(in super::super) fn tooling_config_inventory(
     let out_txt = workspace.path("artifacts/configs_inventory.txt");
     let out_md = workspace.path("artifacts/inventory/configs.md");
     let mut config_files = WalkDir::new(workspace.path("configs"))
+        .max_open(10)
         .into_iter()
         .filter_map(std::result::Result::ok)
         .filter(|entry| entry.file_type().is_file())
@@ -100,6 +101,7 @@ pub(in super::super) fn tooling_architecture_report(
 fn build_architecture_report(workspace: &Workspace, base: &str) -> Result<Value> {
     let crates_dir = workspace.path("crates");
     let mut crates = WalkDir::new(&crates_dir)
+        .max_open(10)
         .min_depth(1)
         .max_depth(1)
         .into_iter()
@@ -152,6 +154,7 @@ fn collect_architecture_crate_row(workspace: &Workspace, crate_dir: &Path) -> Re
     let mut public_item_count = 0u64;
     if src_dir.is_dir() {
         for entry in WalkDir::new(&src_dir)
+            .max_open(10)
             .into_iter()
             .filter_map(std::result::Result::ok)
             .filter(|entry| entry.file_type().is_file())
@@ -960,6 +963,7 @@ pub(in super::super) fn tooling_generate_policy_index(
         String::new(),
     ];
     let mut files = WalkDir::new(workspace.path("crates/bijux-dna-policies/tests"))
+        .max_open(10)
         .into_iter()
         .filter_map(std::result::Result::ok)
         .filter(|entry| entry.file_type().is_file())
@@ -1020,6 +1024,7 @@ pub(in super::super) fn tooling_inventory(
     write_utf8(&assets_out, &walk_file_list(workspace, "assets", None)?)?;
     let mut lines = vec!["docs_index_coverage".to_string()];
     let mut dirs = WalkDir::new(workspace.path("docs"))
+        .max_open(10)
         .into_iter()
         .filter_map(std::result::Result::ok)
         .filter(|entry| entry.file_type().is_dir())

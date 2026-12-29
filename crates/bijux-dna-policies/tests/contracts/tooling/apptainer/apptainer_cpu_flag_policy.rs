@@ -12,7 +12,7 @@ fn policy__contracts__apptainer_cpu_flag_policy__no_arch_flag_injection_without_
     let mut offenders = Vec::new();
     let whitelist = ["star"];
 
-    for entry in WalkDir::new(&root) {
+    for entry in WalkDir::new(&root).max_open(10) {
         let Ok(entry) = entry else { continue };
         let path = entry.path();
         if !entry.file_type().is_file() {

@@ -38,6 +38,7 @@ fn policy__contracts__make_script_enumeration_policy__tool_stage_lists_live_in_r
 
     for rel in ["makes", "scripts"] {
         for entry in WalkDir::new(root.join(rel))
+            .max_open(10)
             .into_iter()
             .filter_map(Result::ok)
             .filter(|entry| entry.file_type().is_file())

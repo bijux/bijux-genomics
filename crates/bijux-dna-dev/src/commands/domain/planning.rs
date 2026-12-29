@@ -38,6 +38,7 @@ pub(super) fn check_planner_fixture_coverage(
         let fixture_dir = workspace.path(&format!("domain/{domain}/fixtures/{stage_id}"));
         let has_files = fixture_dir.is_dir()
             && WalkDir::new(&fixture_dir)
+                .max_open(10)
                 .into_iter()
                 .filter_map(std::result::Result::ok)
                 .any(|entry| entry.file_type().is_file());

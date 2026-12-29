@@ -410,6 +410,7 @@ pub(super) fn check_version_authority(workspace: &Workspace) -> Result<Container
     ];
     for root in [workspace.path("containers/apptainer"), workspace.path("containers/docker")] {
         for entry in walkdir::WalkDir::new(&root)
+            .max_open(10)
             .into_iter()
             .filter_map(std::result::Result::ok)
             .filter(|entry| entry.file_type().is_file())

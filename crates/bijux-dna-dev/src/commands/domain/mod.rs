@@ -497,6 +497,7 @@ fn check_domain_layout(workspace: &Workspace) -> Result<DomainCommandOutcome> {
 
     let mut errors = Vec::new();
     for entry in WalkDir::new(&domain_dir)
+        .max_open(10)
         .into_iter()
         .filter_map(std::result::Result::ok)
         .filter(|entry| entry.file_type().is_file())

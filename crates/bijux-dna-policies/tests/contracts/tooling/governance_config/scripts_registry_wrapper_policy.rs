@@ -10,6 +10,7 @@ fn repo_root() -> PathBuf {
 fn policy__contracts__scripts_registry_wrapper_policy__container_shell_wrappers_are_removed() {
     let root = repo_root();
     let wrappers = WalkDir::new(root.join("bijux-dna-dev").join("containers"))
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())
@@ -31,6 +32,7 @@ fn policy__contracts__scripts_registry_wrapper_policy__scripts_do_not_parse_tool
     let scripts_dir = root.join("scripts");
     let mut offenders = Vec::new();
     for entry in WalkDir::new(&scripts_dir)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())

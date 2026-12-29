@@ -9,6 +9,7 @@ fn policy__boundaries__hashmap_policy__no_hashmap_in_contract_paths() {
     let mut offenders = Vec::new();
     for crate_root in support::crate_roots() {
         for entry in WalkDir::new(&crate_root)
+            .max_open(10)
             .into_iter()
             .filter_map(Result::ok)
             .filter(|entry| entry.file_type().is_file())
