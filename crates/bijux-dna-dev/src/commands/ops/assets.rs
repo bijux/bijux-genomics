@@ -439,6 +439,7 @@ pub(super) fn assets_validate_reference(
     let section_re = Regex::new(r"^\s*[A-Za-z0-9_]+:\s*")?;
 
     let mut yaml_files = WalkDir::new(&ref_root)
+        .max_open(10)
         .into_iter()
         .filter_map(std::result::Result::ok)
         .filter(|entry| entry.file_type().is_file())

@@ -22,7 +22,7 @@ fn slow__policy__contracts__bench_layout_policy__bench_suites_live_only_under_be
     let root = workspace_root();
     let canonical = root.join("crates/bijux-dna-bench/bench/suites");
     let mut offenders = Vec::new();
-    for entry in WalkDir::new(&root).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(&root).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }
@@ -77,7 +77,7 @@ fn policy__contracts__bench_layout_policy__legacy_root_bench_paths_not_hardcoded
     let root = workspace_root();
     let mut offenders = Vec::new();
     for dir in ["crates", "scripts", "makes", "docs"] {
-        for entry in WalkDir::new(root.join(dir)).into_iter().filter_map(Result::ok) {
+        for entry in WalkDir::new(root.join(dir)).max_open(10).into_iter().filter_map(Result::ok) {
             if !entry.file_type().is_file() {
                 continue;
             }

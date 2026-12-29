@@ -80,8 +80,11 @@ fn policy__contracts__assets_governance_policy__assets_docs_use_current_dev_crat
     let root = repo_root();
     let assets = root.join("assets");
     let mut offenders = Vec::new();
-    for entry in
-        WalkDir::new(&assets).into_iter().filter_map(Result::ok).filter(|e| e.file_type().is_file())
+    for entry in WalkDir::new(&assets)
+        .max_open(10)
+        .into_iter()
+        .filter_map(Result::ok)
+        .filter(|e| e.file_type().is_file())
     {
         let path = entry.path();
         if path.extension().and_then(|ext| ext.to_str()) != Some("md") {
@@ -308,8 +311,11 @@ fn policy__contracts__assets_governance_policy__golden_files_require_generate_me
     let root = repo_root();
     let golden = root.join("assets/golden");
     let mut offenders = Vec::new();
-    for entry in
-        WalkDir::new(&golden).into_iter().filter_map(Result::ok).filter(|e| e.file_type().is_file())
+    for entry in WalkDir::new(&golden)
+        .max_open(10)
+        .into_iter()
+        .filter_map(Result::ok)
+        .filter(|e| e.file_type().is_file())
     {
         let path = entry.path();
         let name = path.file_name().and_then(|s| s.to_str()).unwrap_or_default();
@@ -363,8 +369,11 @@ fn policy__contracts__assets_governance_policy__assets_forbid_local_machine_path
     let assets = root.join("assets");
     let mut offenders = Vec::new();
     let banned = ["/Users/", "/home/", "C:\\\\Users\\\\", "\\\\Users\\\\"];
-    for entry in
-        WalkDir::new(&assets).into_iter().filter_map(Result::ok).filter(|e| e.file_type().is_file())
+    for entry in WalkDir::new(&assets)
+        .max_open(10)
+        .into_iter()
+        .filter_map(Result::ok)
+        .filter(|e| e.file_type().is_file())
     {
         let path = entry.path();
         let Some(ext) = path.extension().and_then(|e| e.to_str()) else {
@@ -406,7 +415,7 @@ fn policy__contracts__assets_governance_policy__tests_must_not_write_into_assets
             .expect("open options regex"),
     ];
     for dir in ["crates", "scripts", "makes"] {
-        for entry in WalkDir::new(root.join(dir)).into_iter().filter_map(Result::ok) {
+        for entry in WalkDir::new(root.join(dir)).max_open(10).into_iter().filter_map(Result::ok) {
             if !entry.file_type().is_file() {
                 continue;
             }
@@ -440,8 +449,11 @@ fn policy__contracts__assets_governance_policy__docs_publication_refs_use_public
     let root = repo_root();
     let docs = root.join("docs");
     let mut offenders = Vec::new();
-    for entry in
-        WalkDir::new(&docs).into_iter().filter_map(Result::ok).filter(|e| e.file_type().is_file())
+    for entry in WalkDir::new(&docs)
+        .max_open(10)
+        .into_iter()
+        .filter_map(Result::ok)
+        .filter(|e| e.file_type().is_file())
     {
         let path = entry.path();
         if path.extension().and_then(|e| e.to_str()) != Some("md") {

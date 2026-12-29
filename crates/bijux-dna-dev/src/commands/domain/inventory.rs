@@ -63,6 +63,7 @@ fn build_inventory_rows(workspace: &Workspace) -> Result<Vec<InventoryRow>> {
         };
         let fixture_files = if fixtures_root.is_dir() {
             WalkDir::new(&fixtures_root)
+                .max_open(10)
                 .into_iter()
                 .filter_map(std::result::Result::ok)
                 .filter(|entry| {
@@ -226,6 +227,7 @@ pub(super) fn check_orphan_files(workspace: &Workspace) -> Result<DomainCommandO
         let indexed_tools = list_block(&text, "tool_ids")?.into_iter().collect::<BTreeSet<_>>();
         let mut fixture_tools = BTreeSet::new();
         for fixture in WalkDir::new(dom_dir.join("fixtures"))
+            .max_open(10)
             .into_iter()
             .filter_map(std::result::Result::ok)
             .filter(|entry| {
@@ -363,6 +365,7 @@ pub(super) fn inventory_drift(workspace: &Workspace) -> Result<DomainCommandOutc
     let mut code_stages_raw = BTreeSet::new();
     let synthetic_core_test = format!("{}test", id_catalog::CORE_PREFIX);
     for entry in WalkDir::new(workspace.path("crates"))
+        .max_open(10)
         .into_iter()
         .filter_map(std::result::Result::ok)
         .filter(|entry| entry.file_type().is_file())
@@ -399,6 +402,7 @@ pub(super) fn inventory_drift(workspace: &Workspace) -> Result<DomainCommandOutc
     let stage_tools_re = regex(r"stage-tools ([a-z0-9._-]+) all")?;
     let mut make_stage_ids = BTreeSet::new();
     for file in WalkDir::new(workspace.path("makes"))
+        .max_open(10)
         .into_iter()
         .filter_map(std::result::Result::ok)
         .filter(|entry| entry.file_type().is_file())

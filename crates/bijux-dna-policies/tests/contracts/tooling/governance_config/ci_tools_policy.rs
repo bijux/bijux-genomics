@@ -178,7 +178,7 @@ fn policy__contracts__ci_tools_policy__workflows_use_make_only() {
         ".github/workflows/pr-approval-policy.yml",
     ];
     let mut offenders = Vec::new();
-    for entry in WalkDir::new(workflows_dir).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(workflows_dir).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }
@@ -265,7 +265,7 @@ fn policy__contracts__ci_tools_policy__serde_yaml_is_scoped() {
         .collect::<BTreeSet<_>>();
     let mut observed = BTreeSet::new();
     let mut observed_development = BTreeSet::new();
-    for entry in WalkDir::new(root.join("crates")).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(root.join("crates")).max_open(10).into_iter().filter_map(Result::ok) {
         if entry.file_name() != "Cargo.toml" {
             continue;
         }
@@ -410,7 +410,7 @@ fn policy__contracts__ci_tools_policy__no_bijux_namespace_in_docs_or_scripts() {
         if !scan_root.exists() {
             continue;
         }
-        for entry in WalkDir::new(scan_root).into_iter().filter_map(Result::ok) {
+        for entry in WalkDir::new(scan_root).max_open(10).into_iter().filter_map(Result::ok) {
             if !entry.file_type().is_file() {
                 continue;
             }

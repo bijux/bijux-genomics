@@ -194,6 +194,7 @@ fn repo_legacy_automation_references(
         // Bytecode caches are generated inputs, not automation source. Other
         // files still require readable UTF-8 so an unknown source cannot vanish.
         for entry in WalkDir::new(root)
+            .max_open(10)
             .into_iter()
             .filter_entry(|entry| !entry.file_type().is_dir() || entry.file_name() != "__pycache__")
         {

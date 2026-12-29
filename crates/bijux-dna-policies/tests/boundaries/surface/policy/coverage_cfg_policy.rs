@@ -14,7 +14,7 @@ fn policy__boundaries__coverage_cfg_policy__cfg_coverage_is_banned_in_src() {
     let crates_root = root.join("crates");
     let mut offenders = Vec::new();
 
-    for entry in WalkDir::new(&crates_root) {
+    for entry in WalkDir::new(&crates_root).max_open(10) {
         let entry = entry.expect("walk crates");
         if !entry.file_type().is_file() {
             continue;

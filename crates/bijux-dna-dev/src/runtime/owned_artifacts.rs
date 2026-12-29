@@ -149,7 +149,7 @@ fn make_owned_tree_removable(path: &Path) -> Result<()> {
 // Windows removal also needs readonly regular-file attributes cleared.
 #[cfg(not(unix))]
 fn make_owned_tree_removable(path: &Path) -> Result<()> {
-    for entry in walkdir::WalkDir::new(path).follow_links(false) {
+    for entry in walkdir::WalkDir::new(path).max_open(10).follow_links(false) {
         let entry = entry.with_context(|| {
             format!("inspect full shard ephemeral path below {}", path.display())
         })?;

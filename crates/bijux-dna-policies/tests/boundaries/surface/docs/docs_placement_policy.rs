@@ -14,7 +14,7 @@ fn policy__boundaries__docs_placement_policy__docs_live_in_crate_docs_only() {
     let crates_dir = root.join("crates");
     let mut offenders = Vec::new();
 
-    for entry in WalkDir::new(&crates_dir).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(&crates_dir).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }

@@ -368,7 +368,7 @@ fn admit_indexed_directory(
         bail!("qualification directory has no admitted members in its selected catalog");
     }
     let mut observed = BTreeSet::new();
-    for entry in WalkDir::new(directory).follow_links(false) {
+    for entry in WalkDir::new(directory).max_open(10).follow_links(false) {
         let entry = entry.context("walk selected qualification directory")?;
         if entry.path() == directory || entry.file_type().is_dir() {
             continue;

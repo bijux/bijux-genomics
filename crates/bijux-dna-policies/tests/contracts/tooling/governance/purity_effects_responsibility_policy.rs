@@ -27,7 +27,7 @@ fn is_domain_effect_allowlisted(path: &std::path::Path) -> bool {
 
 fn scan_forbidden_patterns(base: &std::path::Path, forbidden: &[&str]) -> Vec<String> {
     let mut offenders = Vec::new();
-    for entry in WalkDir::new(base).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(base).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }

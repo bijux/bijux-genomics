@@ -9,7 +9,9 @@ fn policy__contracts__apptainer_def_location_policy__defs_use_the_canonical_reci
     let root = support::workspace_root();
     let mut offenders = Vec::new();
 
-    for entry in WalkDir::new(root.join("containers")).into_iter().filter_map(Result::ok) {
+    for entry in
+        WalkDir::new(root.join("containers")).max_open(10).into_iter().filter_map(Result::ok)
+    {
         if !entry.file_type().is_file() {
             continue;
         }

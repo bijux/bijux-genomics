@@ -36,7 +36,7 @@ fn policy__contracts__apptainer_structure_policy__section_order_and_minimal_post
     let root = workspace_root().join("containers").join("apptainer");
     let mut offenders = Vec::new();
 
-    for entry in WalkDir::new(&root) {
+    for entry in WalkDir::new(&root).max_open(10) {
         let Ok(entry) = entry else { continue };
         let path = entry.path();
         if !entry.file_type().is_file()
@@ -95,7 +95,7 @@ fn policy__contracts__apptainer_structure_policy__runscript_execs_tool_passthrou
     let root = workspace_root().join("containers").join("apptainer");
     let mut offenders = Vec::new();
 
-    for entry in WalkDir::new(&root) {
+    for entry in WalkDir::new(&root).max_open(10) {
         let Ok(entry) = entry else { continue };
         let path = entry.path();
         if !entry.file_type().is_file()

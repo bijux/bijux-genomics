@@ -294,7 +294,8 @@ pub(super) fn check_apptainer_hardening(workspace: &Workspace) -> Result<Contain
         }
     }
     for root in [workspace.path("containers/tools"), workspace.path("containers/docker")] {
-        for entry in WalkDir::new(root).into_iter().filter_map(std::result::Result::ok) {
+        for entry in WalkDir::new(root).max_open(10).into_iter().filter_map(std::result::Result::ok)
+        {
             let path = entry.path();
             if !path.is_file() {
                 continue;
@@ -1203,7 +1204,9 @@ pub(super) fn write_vuln_hook_report(
     bijux_dna_infra::ensure_dir(&per_tool_dir)
         .with_context(|| format!("create {}", per_tool_dir.display()))?;
     let mut rows = Vec::new();
-    for entry in WalkDir::new(sbom_root).into_iter().filter_map(std::result::Result::ok) {
+    for entry in
+        WalkDir::new(sbom_root).max_open(10).into_iter().filter_map(std::result::Result::ok)
+    {
         if !entry.file_type().is_file()
             || entry.path().extension().and_then(|ext| ext.to_str()) != Some("txt")
             || !entry

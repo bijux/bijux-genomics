@@ -16,7 +16,7 @@ fn policy__contracts__test_data_policies__large_binary_test_data_is_forbidden() 
     let targets = [root.join("tests"), root.join("crates")];
 
     for target in targets {
-        for entry in WalkDir::new(target).into_iter().filter_map(Result::ok) {
+        for entry in WalkDir::new(target).max_open(10).into_iter().filter_map(Result::ok) {
             if !entry.file_type().is_file() {
                 continue;
             }

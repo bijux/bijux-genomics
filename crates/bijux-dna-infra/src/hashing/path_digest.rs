@@ -20,6 +20,7 @@ pub(super) fn hash_path_sha256(path: &Path) -> Result<String, IoError> {
 
 fn hash_directory(root: &Path) -> Result<String, IoError> {
     let mut entries = WalkDir::new(root)
+        .max_open(10)
         .follow_links(false)
         .into_iter()
         .collect::<Result<Vec<_>, _>>()

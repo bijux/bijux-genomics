@@ -109,7 +109,7 @@ fn policy__contracts__scripts_layout_policy__repo_does_not_reference_root_automa
         if !scope.is_dir() {
             continue;
         }
-        for entry in WalkDir::new(&scope).into_iter().filter_map(Result::ok) {
+        for entry in WalkDir::new(&scope).max_open(10).into_iter().filter_map(Result::ok) {
             if !entry.file_type().is_file() {
                 continue;
             }
@@ -211,7 +211,9 @@ mod tests {
 fn policy__contracts__scripts_layout_policy__ci_does_not_call_lab_workflows() {
     let root = workspace_root();
     let mut offenders = Vec::new();
-    for entry in WalkDir::new(root.join(".github/workflows")).into_iter().filter_map(Result::ok) {
+    for entry in
+        WalkDir::new(root.join(".github/workflows")).max_open(10).into_iter().filter_map(Result::ok)
+    {
         if !entry.file_type().is_file() {
             continue;
         }

@@ -37,6 +37,7 @@ struct Fixture {
 impl Drop for Fixture {
     fn drop(&mut self) {
         for entry in walkdir::WalkDir::new(self.root.path())
+            .max_open(10)
             .contents_first(true)
             .follow_links(false)
             .into_iter()

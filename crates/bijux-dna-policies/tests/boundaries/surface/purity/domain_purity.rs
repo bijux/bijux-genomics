@@ -7,7 +7,7 @@ fn repo_root() -> PathBuf {
 
 fn scan_dir_for_tokens(root: &Path, tokens: &[&str]) -> Vec<String> {
     let mut offenders = Vec::new();
-    for entry in walkdir::WalkDir::new(root).min_depth(1).max_depth(6) {
+    for entry in walkdir::WalkDir::new(root).max_open(10).min_depth(1).max_depth(6) {
         let entry =
             entry.unwrap_or_else(|err| panic!("walk entry under {}: {err}", root.display()));
         if !entry.file_type().is_file() {

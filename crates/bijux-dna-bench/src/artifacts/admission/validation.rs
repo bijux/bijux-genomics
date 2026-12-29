@@ -250,7 +250,7 @@ fn expand_required_output_files(result_root: &Path, required: &[String]) -> Resu
             bail!("benchmark required output is neither a file nor directory: {}", path.display());
         }
         let mut directory_files = Vec::new();
-        for entry in walkdir::WalkDir::new(&path).min_depth(1).follow_links(false) {
+        for entry in walkdir::WalkDir::new(&path).max_open(10).min_depth(1).follow_links(false) {
             let entry = entry.context("walk benchmark required directory output")?;
             if entry.file_type().is_symlink() {
                 bail!(
@@ -298,7 +298,8 @@ fn validate_owned_output_closure(result_root: &Path, required: &[String]) -> Res
         .collect::<BTreeSet<_>>();
     let mut observed = BTreeSet::new();
     for root in roots {
-        for entry in walkdir::WalkDir::new(result_root.join(root)).follow_links(false) {
+        for entry in walkdir::WalkDir::new(result_root.join(root)).max_open(10).follow_links(false)
+        {
             let entry = entry.context("walk benchmark output closure")?;
             if entry.file_type().is_symlink() {
                 bail!("benchmark output closure contains a symlink: {}", entry.path().display());
@@ -773,6 +774,7 @@ mod tests {
                 continue;
             }
             let mut files = walkdir::WalkDir::new(&path)
+                .max_open(10)
                 .min_depth(1)
                 .into_iter()
                 .collect::<std::result::Result<Vec<_>, _>>()?;

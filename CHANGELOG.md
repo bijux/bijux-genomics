@@ -2,7 +2,7 @@
 
 ### [#281](https://github.com/bijux/bijux-genomics/pull/281) — consolidate dependency updates
 
-- Update Rust dependencies, including the workspace migration to WalkDir 3.
+- Update Rust dependencies and preserve bounded directory traversal with WalkDir 3.
 - Adopt the accepted shared workflow and component revision while retaining the documentation pin.
 
 ### [#271](https://github.com/bijux/bijux-genomics/pull/271) — qualify genomics dependencies

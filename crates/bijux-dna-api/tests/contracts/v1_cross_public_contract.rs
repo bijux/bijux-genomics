@@ -32,6 +32,7 @@ fn public_types_are_documented_and_v1_scoped() -> Result<()> {
     let v1_surface = v1_surface()?;
     let mut offenders = Vec::new();
     for entry in walkdir::WalkDir::new(&root)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.path().extension().and_then(|s| s.to_str()) == Some("rs"))

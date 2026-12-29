@@ -62,6 +62,7 @@ fn policy__boundaries__path_policies__src_bin_requires_bin_targets() {
     let mut offenders = Vec::new();
 
     for entry in WalkDir::new(root.join("crates"))
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_dir())
@@ -96,7 +97,7 @@ fn policy__boundaries__path_policies__src_test_paths_are_explicitly_test_only() 
     let root = workspace_root();
     let mut offenders = Vec::new();
 
-    for entry in WalkDir::new(root.join("crates")).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(root.join("crates")).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() && !entry.file_type().is_dir() {
             continue;
         }
@@ -151,7 +152,7 @@ fn is_explicit_private_test_path(path: &Path) -> bool {
         return is_explicit_private_test_source(path);
     }
     let mut sources = 0usize;
-    for entry in WalkDir::new(path).into_iter().skip(1) {
+    for entry in WalkDir::new(path).max_open(10).into_iter().skip(1) {
         let Ok(entry) = entry else { return false };
         if entry.file_type().is_dir() {
             continue;
@@ -192,7 +193,7 @@ fn run_artifact_literal_offenders(targets: &[PathBuf]) -> anyhow::Result<Vec<Pat
             target.display()
         );
         let mut inspected = 0usize;
-        for entry in WalkDir::new(target) {
+        for entry in WalkDir::new(target).max_open(10) {
             let entry = entry?;
             if !entry.file_type().is_file()
                 || entry.path().extension().and_then(|s| s.to_str()) != Some("rs")
@@ -251,7 +252,7 @@ fn policy__boundaries__path_policies__write_locations_are_confined_to_effect_own
     let mut offenders = Vec::new();
     let patterns = ["std::fs::OpenOptions", "std::fs::write", "File::create("];
 
-    for entry in WalkDir::new(root.join("crates")).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(root.join("crates")).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }
@@ -286,7 +287,7 @@ fn policy__boundaries__path_policies__crates_do_not_reference_removed_fastq_test
     let needles = ["tests/data/fastq/"];
     let exts = ["rs", "toml", "md"];
 
-    for entry in WalkDir::new(root.join("crates")).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(root.join("crates")).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }

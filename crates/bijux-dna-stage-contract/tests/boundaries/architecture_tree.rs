@@ -172,6 +172,7 @@ fn entries<const N: usize>(expected: [&str; N]) -> BTreeSet<String> {
 
 fn markdown_files_outside_docs(root: &Path) -> Vec<String> {
     let mut files = walkdir::WalkDir::new(root)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())

@@ -21,6 +21,7 @@ fn policy__contracts__architecture_reference_policy__architecture_policy_paths_e
     let mut missing = Vec::new();
 
     for entry in walkdir::WalkDir::new(&docs_root)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())

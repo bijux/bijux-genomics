@@ -6,6 +6,7 @@ use walkdir::WalkDir;
 
 fn collect_rs_files(root: &Path) -> Vec<PathBuf> {
     WalkDir::new(root)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .map(|entry| entry.path().to_path_buf())

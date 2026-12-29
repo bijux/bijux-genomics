@@ -11,6 +11,7 @@ fn workspace_root() -> PathBuf {
 
 fn collect_rs_files(dir: &Path) -> Vec<PathBuf> {
     WalkDir::new(dir)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())

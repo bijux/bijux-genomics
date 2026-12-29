@@ -4,7 +4,7 @@ use std::path::PathBuf;
 #[test]
 fn pipelines_do_not_define_stage_contracts() -> anyhow::Result<()> {
     let src_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src");
-    for entry in walkdir::WalkDir::new(&src_dir) {
+    for entry in walkdir::WalkDir::new(&src_dir).max_open(10) {
         let entry = entry?;
         if !entry.file_type().is_file() {
             continue;

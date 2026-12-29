@@ -31,7 +31,7 @@ fn policy__boundaries__workspace__stage_spec_and_registry_defs_scoped() {
     for (name, path) in crates {
         let is_domain = name.starts_with("bijux-dna-domain-");
         let is_stages = name.starts_with("bijux-dna-stages-");
-        for entry in walkdir::WalkDir::new(path.join("src"))
+        for entry in walkdir::WalkDir::new(path.join("src")).max_open(10)
             .into_iter()
             .filter_map(Result::ok)
             .filter(|entry| entry.path().extension().and_then(|s| s.to_str()) == Some("rs"))
@@ -68,7 +68,7 @@ fn policy__boundaries__workspace__stage_spec_and_registry_defs_scoped() {
 fn policy__boundaries__workspace__workspace_has_no_target_dirs() {
     let root = workspace_root();
     let mut offenders = Vec::new();
-    for entry in walkdir::WalkDir::new(root.join("crates"))
+    for entry in walkdir::WalkDir::new(root.join("crates")).max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_dir())
@@ -129,7 +129,7 @@ fn policy__boundaries__workspace__fixtures_policy_enforced() {
     let root = workspace_root();
     let mut offenders = Vec::new();
     for (_name, path) in collect_workspace_crates() {
-        for entry in walkdir::WalkDir::new(path.join("src").parent().unwrap())
+        for entry in walkdir::WalkDir::new(path.join("src").parent().unwrap()).max_open(10)
             .into_iter()
             .filter_map(Result::ok)
             .filter(|entry| entry.file_type().is_dir())
@@ -163,7 +163,7 @@ fn policy__boundaries__workspace__workspace_no_cross_layer_imports() {
         if !is_domain && !is_stages {
             continue;
         }
-        for entry in walkdir::WalkDir::new(path.join("src"))
+        for entry in walkdir::WalkDir::new(path.join("src")).max_open(10)
             .into_iter()
             .filter_map(Result::ok)
             .filter(|entry| entry.path().extension().and_then(|s| s.to_str()) == Some("rs"))
@@ -202,7 +202,7 @@ fn policy__boundaries__workspace__workspace_no_cross_layer_imports() {
 fn slow__policy__boundaries__workspace__retention_reports_require_context() {
     let root = workspace_root();
     let mut offenders = Vec::new();
-    for entry in walkdir::WalkDir::new(&root)
+    for entry in walkdir::WalkDir::new(&root).max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())
@@ -236,7 +236,7 @@ fn slow__policy__boundaries__workspace__retention_reports_require_context() {
 fn policy__boundaries__workspace__params_hash_only_defined_in_core() {
     let root = workspace_root();
     let mut offenders = Vec::new();
-    for entry in walkdir::WalkDir::new(root.join("crates"))
+    for entry in walkdir::WalkDir::new(root.join("crates")).max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.path().extension().and_then(|s| s.to_str()) == Some("rs"))
@@ -274,7 +274,7 @@ fn policy__boundaries__workspace__workspace_single_orchestration_surface() {
         if name == "bijux-dna-api" {
             continue;
         }
-        for entry in walkdir::WalkDir::new(path.join("src"))
+        for entry in walkdir::WalkDir::new(path.join("src")).max_open(10)
             .into_iter()
             .filter_map(Result::ok)
             .filter(|entry| entry.path().extension().and_then(|s| s.to_str()) == Some("rs"))

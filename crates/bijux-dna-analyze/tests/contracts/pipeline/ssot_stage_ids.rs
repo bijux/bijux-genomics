@@ -46,6 +46,7 @@ fn analyze_stage_id_literals_match_domain_catalogs() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let mut offenders = Vec::new();
     for entry in walkdir::WalkDir::new(&root)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.path().extension().is_some_and(|ext| ext == "rs"))

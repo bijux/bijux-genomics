@@ -39,7 +39,7 @@ fn policy__contracts__ci_no_stage_tool_defs_policy__workflows_must_not_define_st
     let workflows = root.join(".github").join("workflows");
     let allowlisted_workflows = [".github/workflows/automerge-pr.yml"];
     let mut offenders = Vec::new();
-    for entry in WalkDir::new(&workflows).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(&workflows).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }

@@ -74,7 +74,7 @@ fn policy__determinism__workspace_determinism_suite__policy_tests_use_repo_relat
     let tests_root = root.join("crates/bijux-dna-policies/tests");
     let isolate_path_marker = ["artifacts", "isolates", ""].join("/");
     let iso_tag_marker = format!("{}_{}", "ISO", "TAG");
-    for entry in WalkDir::new(&tests_root).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(&tests_root).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }

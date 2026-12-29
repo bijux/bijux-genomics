@@ -13,7 +13,7 @@ fn infra_does_not_expose_generic_helpers() {
         .unwrap_or_else(|err| panic!("compile regex: {err}"));
     let mut offenders = Vec::new();
 
-    for entry in WalkDir::new(&root) {
+    for entry in WalkDir::new(&root).max_open(10) {
         let Ok(entry) = entry else { continue };
         if !entry.file_type().is_file() {
             continue;
@@ -45,6 +45,7 @@ fn infra_does_not_expose_generic_helpers() {
 fn infra_retry_policy_does_not_execute_delays_or_operations() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src");
     let production = WalkDir::new(&root)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())

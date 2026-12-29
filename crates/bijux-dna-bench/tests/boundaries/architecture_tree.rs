@@ -536,7 +536,7 @@ fn manifest_dependency_graph_matches_boundary_contract() {
 fn benchmark_library_does_not_mutate_process_environment() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let mut offenders = Vec::new();
-    for entry in walkdir::WalkDir::new(&root).into_iter().filter_map(Result::ok) {
+    for entry in walkdir::WalkDir::new(&root).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file()
             || entry.path().extension().is_none_or(|extension| extension != "rs")
         {
@@ -652,6 +652,7 @@ fn dependency_names(parsed: &toml::Value, table_name: &str) -> BTreeSet<String> 
 
 fn markdown_files_outside_docs(root: &Path) -> Vec<String> {
     walkdir::WalkDir::new(root)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())

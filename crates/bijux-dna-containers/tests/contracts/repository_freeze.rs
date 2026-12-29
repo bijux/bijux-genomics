@@ -186,6 +186,7 @@ fn repository_freeze_materializes_scoped_self_contained_snapshots() -> Result<()
         assert!(!path.join(".git/objects/info/alternates").exists());
         assert!(git(path, &["remote"])?.is_empty());
         assert!(walkdir::WalkDir::new(path)
+            .max_open(10)
             .follow_links(false)
             .into_iter()
             .filter_map(std::result::Result::ok)
@@ -383,7 +384,9 @@ fn repository_freeze_archive_detaches_historical_alternate_objects() -> Result<(
     git(&snapshot, &["checkout", "--detach", &commit])?;
     git(&snapshot, &["remote", "remove", "origin"])?;
     assert!(snapshot.join(".git/objects/info/alternates").is_file());
-    for entry in walkdir::WalkDir::new(&snapshot).contents_first(true).follow_links(false) {
+    for entry in
+        walkdir::WalkDir::new(&snapshot).max_open(10).contents_first(true).follow_links(false)
+    {
         let entry = entry?;
         if entry.file_type().is_symlink() {
             continue;

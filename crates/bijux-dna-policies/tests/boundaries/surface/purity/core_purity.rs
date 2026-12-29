@@ -27,13 +27,14 @@ fn policy__boundaries__core_purity__core_has_no_stage_modules() {
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).parent().unwrap().parent().unwrap().to_path_buf();
     let src_root = root.join("crates").join("bijux-dna-core").join("src");
     let mut offenders = Vec::new();
-    for entry in walkdir::WalkDir::new(&src_root).into_iter().filter_map(Result::ok) {
+    for entry in walkdir::WalkDir::new(&src_root).max_open(10).into_iter().filter_map(Result::ok) {
         let name = entry.file_name().to_string_lossy();
         if name.starts_with("stage_") {
             offenders.push(entry.path().display().to_string());
         }
     }
     for entry in walkdir::WalkDir::new(&src_root)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())

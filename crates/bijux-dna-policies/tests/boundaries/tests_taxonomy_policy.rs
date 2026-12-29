@@ -40,6 +40,7 @@ fn policy__boundaries__tests_taxonomy_policy__taxonomy_buckets_only() {
             continue;
         }
         for entry in WalkDir::new(&tests_root)
+            .max_open(10)
             .max_depth(2)
             .into_iter()
             .filter_map(Result::ok)

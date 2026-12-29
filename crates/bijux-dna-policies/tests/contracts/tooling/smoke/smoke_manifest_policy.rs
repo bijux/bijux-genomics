@@ -20,6 +20,7 @@ fn policy__contracts__smoke_manifest_policy__container_smoke_manifests_include_i
     ];
 
     let mut sources = WalkDir::new(&source_dir)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())

@@ -20,6 +20,7 @@ fn policy__contracts__workflow_truth_boundary_policy__cli_and_dev_do_not_define_
 
     for rel in ["crates/bijux-dna/src", "crates/bijux-dna-dev/src"] {
         for entry in WalkDir::new(root.join(rel))
+            .max_open(10)
             .into_iter()
             .filter_map(Result::ok)
             .filter(|entry| entry.file_type().is_file())

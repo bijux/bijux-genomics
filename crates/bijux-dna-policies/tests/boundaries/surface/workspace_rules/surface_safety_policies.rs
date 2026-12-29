@@ -172,7 +172,7 @@ fn policy__boundaries__workspace__workspace_no_ad_hoc_fs_write() {
         if name == "bijux-dna-infra" {
             continue;
         }
-        for entry in walkdir::WalkDir::new(path.join("src"))
+        for entry in walkdir::WalkDir::new(path.join("src")).max_open(10)
             .into_iter()
             .filter_map(Result::ok)
             .filter(|entry| entry.path().extension().and_then(|s| s.to_str()) == Some("rs"))
@@ -206,7 +206,7 @@ fn policy__boundaries__workspace__engine_has_no_domain_keywords() {
     let denylist =
         ["fastq", "bam", "qc_post", "retention", "adapter_bank", "adapters", "fastqc", "multiqc"];
     let mut offenders = Vec::new();
-    for entry in walkdir::WalkDir::new(&engine_root)
+    for entry in walkdir::WalkDir::new(&engine_root).max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.path().extension().and_then(|s| s.to_str()) == Some("rs"))
@@ -229,7 +229,7 @@ fn policy__boundaries__workspace__api_has_no_planning_policy() {
     let root = workspace_root();
     let api_root = root.join("crates").join("bijux-dna-api").join("src");
     let mut offenders = Vec::new();
-    for entry in walkdir::WalkDir::new(&api_root)
+    for entry in walkdir::WalkDir::new(&api_root).max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.path().extension().and_then(|s| s.to_str()) == Some("rs"))
@@ -296,7 +296,7 @@ fn policy__boundaries__workspace__workspace_bans_thin_mod_rs() {
         "/crates/bijux-dna-core/src/public_api/ergonomics/mod.rs",
     ];
     for path in crate_dirs() {
-        for mod_path in walkdir::WalkDir::new(path.join("src"))
+        for mod_path in walkdir::WalkDir::new(path.join("src")).max_open(10)
             .into_iter()
             .filter_map(Result::ok)
             .filter(|entry| entry.file_name() == "mod.rs")
@@ -375,7 +375,7 @@ fn policy__boundaries__workspace__engine_src_has_no_domain_id_catalog() {
     let engine_src = root.join("crates").join("bijux-dna-engine").join("src");
     let mut offenders = Vec::new();
     let needles = ["fastq.", "bam.", "vcf."];
-    for entry in walkdir::WalkDir::new(&engine_src)
+    for entry in walkdir::WalkDir::new(&engine_src).max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.path().extension().and_then(|s| s.to_str()) == Some("rs"))
@@ -399,7 +399,7 @@ fn policy__boundaries__workspace__engine_has_no_tool_normalization_policy() {
     let engine_src = root.join("crates").join("bijux-dna-engine").join("src");
     let mut offenders = Vec::new();
     let banned_tokens = ["normalize_tool", "normalize_stage", "tool_list"];
-    for entry in walkdir::WalkDir::new(&engine_src)
+    for entry in walkdir::WalkDir::new(&engine_src).max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.path().extension().and_then(|s| s.to_str()) == Some("rs"))
@@ -451,7 +451,7 @@ fn inspect_resource_forks(root: &std::path::Path) -> anyhow::Result<ResourceFork
     let mut entries_visited = 0usize;
     let mut entered_root_outputs = 0usize;
     let mut offenders = Vec::new();
-    for entry in walkdir::WalkDir::new(&root).into_iter().filter_entry(|entry| {
+    for entry in walkdir::WalkDir::new(&root).max_open(10).into_iter().filter_entry(|entry| {
         !entry.file_type().is_dir() || !is_root_resource_output_path(&root, entry.path())
     }) {
         let entry = entry?;
@@ -478,7 +478,7 @@ include!("metadata/resource_forks_tests.rs");
 fn policy__boundaries__workspace__workspace_has_no_legacy_bijux_packages() {
     let root = workspace_root();
     let mut offenders = Vec::new();
-    for entry in walkdir::WalkDir::new(root.join("crates"))
+    for entry in walkdir::WalkDir::new(root.join("crates")).max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_name() == "Cargo.toml")

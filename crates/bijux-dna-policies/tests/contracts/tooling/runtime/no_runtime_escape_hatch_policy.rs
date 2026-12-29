@@ -16,7 +16,7 @@ fn policy__contracts__no_runtime_escape_hatch_policy__forbidden_terms_blocked_in
         if !source_root.exists() {
             continue;
         }
-        for entry in WalkDir::new(&source_root).into_iter().filter_map(Result::ok) {
+        for entry in WalkDir::new(&source_root).max_open(10).into_iter().filter_map(Result::ok) {
             if !entry.file_type().is_file() {
                 continue;
             }

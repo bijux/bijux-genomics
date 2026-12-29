@@ -146,6 +146,7 @@ fn policy__contracts__root_architecture_contract_policy__suite_run_manifest_has_
         "bijux-dna-bench-model must own the persisted suite run manifest"
     );
     let mut authorities = walkdir::WalkDir::new(root.join("crates"))
+        .max_open(10)
         .follow_links(false)
         .into_iter()
         .filter_map(Result::ok)

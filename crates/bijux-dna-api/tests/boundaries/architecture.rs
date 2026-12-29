@@ -449,6 +449,7 @@ fn dir_entries(path: &std::path::Path) -> BTreeSet<String> {
 
 fn markdown_files_below(path: &std::path::Path) -> Vec<String> {
     walkdir::WalkDir::new(path)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())

@@ -31,7 +31,7 @@ fn policy__boundaries__docs_index_quality__docs_index_has_required_sections() {
 fn policy__boundaries__docs_index_quality__docs_index_links_are_valid() {
     for crate_root in crate_roots() {
         let docs = crate_root.join("docs");
-        for entry in WalkDir::new(&docs) {
+        for entry in WalkDir::new(&docs).max_open(10) {
             let entry = entry.expect("walk docs");
             if !entry.file_type().is_file() {
                 continue;

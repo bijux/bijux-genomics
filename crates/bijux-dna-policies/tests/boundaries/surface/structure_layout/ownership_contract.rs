@@ -68,7 +68,7 @@ fn policy__boundaries__ownership_contract__id_definitions_live_in_core_only() {
     let definition =
         regex::Regex::new(r"\b(?:struct|enum)\s+(StageId|ToolId|PipelineId|MetricId)\b").unwrap();
 
-    for entry in WalkDir::new(root.join("crates")).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(root.join("crates")).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }
@@ -116,7 +116,7 @@ fn policy__boundaries__ownership_contract__canonical_id_parsing_and_validation_l
     )
     .unwrap();
 
-    for entry in WalkDir::new(root.join("crates")).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(root.join("crates")).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }
@@ -156,7 +156,7 @@ fn policy__boundaries__ownership_contract__defaults_ledger_is_owned_by_pipelines
     let mut offenders = Vec::new();
     let regex = regex::Regex::new(r"struct\s+DefaultsLedger\w*").unwrap();
 
-    for entry in WalkDir::new(root.join("crates")).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(root.join("crates")).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }
@@ -192,7 +192,7 @@ fn policy__boundaries__ownership_contract__no_hidden_param_defaults_outside_doma
         "crates/bijux-dna-stages-vcf/src/pipeline_sections/execution/call_filter_and_gl.rs",
     ];
 
-    for entry in WalkDir::new(root.join("crates")).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(root.join("crates")).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }
@@ -226,7 +226,7 @@ fn policy__boundaries__ownership_contract__registry_of_truth_markers_are_unique(
     let mut matches = Vec::new();
     let patterns = ["registry-of-truth", "registry_of_truth", "RegistryOfTruth"];
 
-    for entry in WalkDir::new(root.join("crates")).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(root.join("crates")).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }
@@ -256,7 +256,7 @@ fn policy__boundaries__ownership_contract__id_module_files_live_in_core_only() {
     let root = workspace_root();
     let mut offenders = Vec::new();
 
-    for entry in WalkDir::new(root.join("crates")).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(root.join("crates")).max_open(10).into_iter().filter_map(Result::ok) {
         if !entry.file_type().is_file() {
             continue;
         }

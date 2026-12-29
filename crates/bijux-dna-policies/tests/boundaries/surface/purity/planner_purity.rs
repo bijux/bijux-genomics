@@ -16,7 +16,7 @@ fn policy__boundaries__planner_purity__planners_do_not_define_parsers() {
     ];
     let mut offenders = Vec::new();
     for planner in planners {
-        for entry in walkdir::WalkDir::new(&planner).min_depth(1).max_depth(6) {
+        for entry in walkdir::WalkDir::new(&planner).max_open(10).min_depth(1).max_depth(6) {
             let entry = entry.expect("walk entry");
             if !entry.file_type().is_file() {
                 continue;

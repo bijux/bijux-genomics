@@ -86,6 +86,7 @@ fn repository_mutating_unit_tests_serialize_before_one_shot_process_lock() -> an
     let repo_root = support::repo_root()?;
     let source_root = repo_root.join("crates/bijux-dna/src/commands/benchmark");
     for entry in walkdir::WalkDir::new(&source_root)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())
@@ -157,6 +158,7 @@ fn nextest_full_profile_serializes_benchmark_product_writers() -> anyhow::Result
 
     let integration_root = repo_root.join("crates/bijux-dna/tests");
     for entry in walkdir::WalkDir::new(&integration_root)
+        .max_open(10)
         .max_depth(1)
         .into_iter()
         .filter_map(Result::ok)
@@ -184,6 +186,7 @@ fn nextest_full_profile_serializes_benchmark_product_writers() -> anyhow::Result
     let unit_root = repo_root.join("crates/bijux-dna/src/commands/benchmark");
     let mut mutating_unit_count = 0;
     for entry in walkdir::WalkDir::new(&unit_root)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())

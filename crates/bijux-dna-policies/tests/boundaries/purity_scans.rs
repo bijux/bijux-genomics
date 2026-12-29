@@ -12,6 +12,7 @@ fn repo_root() -> PathBuf {
 
 fn collect_rs_files(root: &Path) -> Vec<PathBuf> {
     WalkDir::new(root)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())
@@ -152,6 +153,7 @@ fn policy__boundaries__purity_scans__stage_specs_have_no_command_building() {
     let mut offenders = Vec::new();
     let needles = ["CommandSpecV1", "ContainerImageRefV1", "argv"];
     for entry in WalkDir::new(root.join("crates"))
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())
@@ -220,6 +222,7 @@ fn policy__boundaries__purity_scans__planners_only_build_execution_steps() {
     ];
     let mut offenders = Vec::new();
     for entry in WalkDir::new(root.join("crates"))
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())
@@ -386,6 +389,7 @@ fn policy__boundaries__purity_scans__tool_rosters_are_confined_to_registry_sourc
     ];
 
     for entry in WalkDir::new(root.join("crates"))
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())

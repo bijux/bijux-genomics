@@ -211,6 +211,7 @@ impl ContainerSupportSummary {
 
 pub(super) fn apptainer_def_paths(workspace: &Workspace) -> Vec<PathBuf> {
     let mut paths = WalkDir::new(workspace.path("containers/apptainer"))
+        .max_open(10)
         .into_iter()
         .filter_map(std::result::Result::ok)
         .filter(|entry| entry.file_type().is_file())

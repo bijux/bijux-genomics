@@ -61,7 +61,8 @@ pub(super) fn selected_apptainer_tools(
 
 pub(super) fn write_frontend_sif_digests(sif_dir: &Path, out: &Path, host: &str) -> Result<()> {
     let mut items = Vec::new();
-    for entry in WalkDir::new(sif_dir).into_iter().filter_map(std::result::Result::ok) {
+    for entry in WalkDir::new(sif_dir).max_open(10).into_iter().filter_map(std::result::Result::ok)
+    {
         if !entry.file_type().is_file()
             || entry.path().extension().and_then(|ext| ext.to_str()) != Some("sif")
         {

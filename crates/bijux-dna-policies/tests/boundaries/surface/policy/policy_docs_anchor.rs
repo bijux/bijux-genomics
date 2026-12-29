@@ -14,7 +14,7 @@ fn policy_files() -> BTreeSet<String> {
         if !root.exists() {
             continue;
         }
-        for entry in WalkDir::new(&root) {
+        for entry in WalkDir::new(&root).max_open(10) {
             let entry =
                 entry.unwrap_or_else(|err| panic!("walk docs under {}: {err}", root.display()));
             if !entry.file_type().is_file() {

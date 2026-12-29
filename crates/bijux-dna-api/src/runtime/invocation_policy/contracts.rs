@@ -89,7 +89,7 @@ pub(crate) fn enforce_large_file_guard(
         .map(|artifact| canonicalize_existing(&artifact.path))
         .collect::<Result<Vec<_>>>()?;
     let mut violations = Vec::new();
-    for entry in walkdir::WalkDir::new(output_root) {
+    for entry in walkdir::WalkDir::new(output_root).max_open(10) {
         let entry = match entry {
             Ok(entry) => entry,
             Err(error)

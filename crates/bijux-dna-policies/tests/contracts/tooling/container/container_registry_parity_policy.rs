@@ -73,7 +73,9 @@ fn load_registry_tool_defs_for_runtime(runtime: &str) -> Vec<RuntimeDefSpec> {
 fn docker_defs() -> BTreeSet<String> {
     let root = support::workspace_root();
     let mut defs = BTreeSet::new();
-    for entry in WalkDir::new(root.join("containers/docker")).into_iter().filter_map(Result::ok) {
+    for entry in
+        WalkDir::new(root.join("containers/docker")).max_open(10).into_iter().filter_map(Result::ok)
+    {
         if !entry.file_type().is_file() {
             continue;
         }
@@ -96,7 +98,10 @@ fn docker_defs() -> BTreeSet<String> {
 fn apptainer_defs() -> BTreeSet<String> {
     let root = support::workspace_root();
     let mut defs = BTreeSet::new();
-    for entry in WalkDir::new(root.join("containers/apptainer")).into_iter().filter_map(Result::ok)
+    for entry in WalkDir::new(root.join("containers/apptainer"))
+        .max_open(10)
+        .into_iter()
+        .filter_map(Result::ok)
     {
         if !entry.file_type().is_file() {
             continue;

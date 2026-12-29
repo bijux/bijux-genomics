@@ -55,6 +55,7 @@ fn policy__contracts__vcf_image_smoke_policy__vcf_tools_have_image_entries_and_s
     let images: toml::Value =
         toml::from_str(&images_raw).unwrap_or_else(|_| panic!("parse {images_path:?}"));
     let mut native_sources = WalkDir::new(&native_dir)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())

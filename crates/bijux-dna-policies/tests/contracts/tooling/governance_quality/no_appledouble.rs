@@ -44,7 +44,7 @@ fn inspect_appledouble(root: &std::path::Path) -> anyhow::Result<AppleDoubleInsp
     let mut entered_root_outputs = 0usize;
     let mut offenders = Vec::new();
 
-    for entry in WalkDir::new(&root).into_iter().filter_entry(|entry| {
+    for entry in WalkDir::new(&root).max_open(10).into_iter().filter_entry(|entry| {
         !entry.file_type().is_dir() || !is_root_output_path(&root, entry.path())
     }) {
         let entry = entry?;

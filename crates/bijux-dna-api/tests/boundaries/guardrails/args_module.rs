@@ -6,7 +6,7 @@ fn args_module_uses_explicit_contract_names() {
         .unwrap_or_else(|err| panic!("resolve crate src: {err}"));
     let mut offenders = Vec::new();
 
-    for entry in WalkDir::new(&root) {
+    for entry in WalkDir::new(&root).max_open(10) {
         let Ok(entry) = entry else { continue };
         if !entry.file_type().is_file() {
             continue;

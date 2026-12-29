@@ -28,6 +28,7 @@ fn policy__contracts__bank_loader_ownership_policy__bank_loader_definitions_owne
         "fn load_contaminant_presets(",
     ];
     for entry in WalkDir::new(&crates_dir)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())

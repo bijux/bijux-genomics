@@ -100,7 +100,7 @@ fn authored_workspace(root: &Path) -> Result<()> {
 
 fn tree_bytes(root: &Path) -> Result<BTreeMap<PathBuf, Option<Vec<u8>>>> {
     let mut entries = BTreeMap::new();
-    for entry in walkdir::WalkDir::new(root) {
+    for entry in walkdir::WalkDir::new(root).max_open(10) {
         let entry = entry?;
         assert!(!entry.file_type().is_symlink(), "private input must not redirect");
         let relative = entry.path().strip_prefix(root)?.to_path_buf();

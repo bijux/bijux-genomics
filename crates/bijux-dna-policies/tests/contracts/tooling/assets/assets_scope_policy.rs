@@ -18,6 +18,7 @@ fn policy__contracts__assets_scope_policy__assets_contains_data_only_no_code() {
         "html", "sha256", "amb", "ann", "bwt", "pac", "sa",
     ];
     for entry in WalkDir::new(&assets)
+        .max_open(10)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_file())
